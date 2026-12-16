@@ -35,7 +35,7 @@ header {
 .nav {
   max-width: 980px;
   margin: 0 auto;
-  padding: 14px 20px;
+  padding: 12px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -43,21 +43,13 @@ header {
   flex-wrap: wrap;
 }
 .brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   color: var(--text);
   text-decoration: none;
-}
-.badge {
-  background: var(--accent-soft);
-  color: #56d364;
-  border: 1px solid rgba(86, 211, 100, 0.35);
-  font-size: 0.75rem;
-  padding: 2px 8px;
-  border-radius: 999px;
 }
 .links { display: flex; gap: 18px; flex-wrap: wrap; }
 .links a {
@@ -107,6 +99,8 @@ h2 {
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
 }
+a.ext { color: #56d364; text-decoration: none; }
+a.ext:hover { text-decoration: underline; }
 pre {
   background: var(--code-bg);
   border: 1px solid var(--border);
@@ -155,13 +149,12 @@ footer {
 <body>
 <header>
   <nav class="nav">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-  <!-- Transparent background -->
-  
-  <!-- "EO" in two letters for a clean badge look -->
-  <text x="64" y="84" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="900" letter-spacing="-2" fill="#228B22" text-anchor="middle">EO</text>
-</svg>
-    <a class="brand" href="#top">Engo</a>
+    <a class="brand" href="#top">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="32" height="32" aria-hidden="true">
+        <text x="64" y="84" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="900" letter-spacing="-3" fill="#228B22" text-anchor="middle">EO</text>
+      </svg>
+      <span>Engo</span>
+    </a>
     <div class="links">
       <a href="#quickstart">Quickstart</a>
       <a href="#syntax">Syntax</a>
@@ -206,11 +199,12 @@ end each.</code></pre>
 
   <section id="quickstart">
     <h2>Quickstart</h2>
-    <p>Get started with Engo in just a few simple steps:</p>
-    <pre><code>git clone https://github.com/sabtain05/engo.git
-cd engo
-go build -o engo ./cmd/engo
-./engo run examples/errors.eng</code></pre>
+    <p>Write a <code>hello.eng</code> file, run it directly, or compile it into a standalone executable:</p>
+    <pre><code>engo run hello.eng
+engo check hello.eng
+engo fmt -w hello.eng
+engo build hello.eng -o hello</code></pre>
+    <p>Editor support is available via <a class="ext" href="https://marketplace.visualstudio.com/items?itemName=sa-developers.engo-language" target="_blank" rel="noopener">Engo Programming Language Support</a> on the Visual Studio Marketplace.</p>
   </section>
 
   <section id="syntax">
