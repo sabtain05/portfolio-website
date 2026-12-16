@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Engo 1.0 — Natural-English Programming Language</title>
+<style>
+:root {
+  --bg: #0f1419;
+  --panel: #171f27;
+  --border: #26323f;
+  --text: #e6edf3;
+  --muted: #93a4b5;
+  --accent: #2ea043;
+  --accent-soft: rgba(46, 160, 67, 0.14);
+  --code-bg: #0b1015;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+header {
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.nav {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--text);
+  text-decoration: none;
+}
+.badge {
+  background: var(--accent-soft);
+  color: #56d364;
+  border: 1px solid rgba(86, 211, 100, 0.35);
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.links { display: flex; gap: 18px; flex-wrap: wrap; }
+.links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+.links a:hover { color: var(--text); }
+main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 40px 20px 80px;
+}
+.hero {
+  padding: 28px 0 36px;
+  border-bottom: 1px solid var(--border);
+}
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: 2.3rem;
+  line-height: 1.2;
+}
+.hero p {
+  margin: 0 0 22px;
+  color: var(--muted);
+  max-width: 680px;
+  font-size: 1.05rem;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 24px 0;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+.card h3 { margin: 0 0 6px; font-size: 1rem; color: #56d364; }
+.card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+section { margin-top: 44px; }
+h2 {
+  font-size: 1.45rem;
+  margin: 0 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  overflow-x: auto;
+  font-size: 0.9rem;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+p code, li code, td code {
+  background: var(--panel);
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 0.92rem;
+}
+th, td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+th { color: #56d364; background: var(--panel); }
+footer {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+</style>
+</head>
+<body>
+<header>
+  <nav class="nav">
+    <a class="brand" href="#top">Engo <span class="badge">v1.0.0</span></a>
+    <div class="links">
+      <a href="#quickstart">Quickstart</a>
+      <a href="#syntax">Syntax</a>
+      <a href="#stdlib">Standard Library</a>
+      <a href="#security">Security</a>
+      <a href="#cli">CLI</a>
+    </div>
+  </nav>
+</header>
+<main id="top">
+  <div class="hero">
+    <h1>Write code that reads like English.</h1>
+    <p>Engo 1.0 is a dynamically typed, natural-English programming language compiled to bytecode and executed on a fast Go VM—complete with error handling, sandboxed file I/O, formatting, testing, and single-binary builds.</p>
+    <pre><code>define greet with name.
+    give back "Hello, " plus name plus "!".
+end define.
+
+create variable named team set to ["Ada", "Grace", "Linus"].
+for each person in team.
+    show call greet with person.
+end each.</code></pre>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Bytecode VM</h3>
+      <p>Fast stack-based execution with 32-bit operands, stack traces, and zero external Go dependencies.</p>
+    </div>
+    <div class="card">
+      <h3>Sandboxed Execution</h3>
+      <p>Uncatchable step, timeout, collection, and file I/O policies (<code>--no-io</code>, <code>--allow-dir</code>).</p>
+    </div>
+    <div class="card">
+      <h3>Complete Tooling</h3>
+      <p>Includes <code>engo fmt</code>, <code>engo check</code>, <code>engo test</code>, <code>engo build</code>, and VS Code support.</p>
+    </div>
+    <div class="card">
+      <h3>1.0 Stability</h3>
+      <p>Frozen language specification with semantic versioning and prebuilt binaries for Windows, Linux, and macOS.</p>
+    </div>
+  </div>
+
+  <section id="quickstart">
+    <h2>Quickstart</h2>
+    <pre><code>git clone https://github.com/sabtain05/engo.git
+cd engo
+go build -o engo ./cmd/engo
+./engo run examples/errors.eng</code></pre>
+  </section>
+
+  <section id="syntax">
+    <h2>Core Syntax</h2>
+    <table>
+      <thead>
+        <tr><th>Feature</th><th>Example</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Variables</td><td><code>create variable named score set to 10.</code> / <code>score is now 20.</code></td></tr>
+        <tr><td>Conditionals</td><td><code>check if score is at least 10. ... otherwise. ... end check.</code></td></tr>
+        <tr><td>Loops</td><td><code>repeat while x is less than 5. ... end repeat.</code> / <code>for each item in list. ... end each.</code></td></tr>
+        <tr><td>Functions</td><td><code>define add with a and b. give back a plus b. end define.</code></td></tr>
+        <tr><td>Errors</td><td><code>try. raise "boom". on error as err. show err. end try.</code></td></tr>
+        <tr><td>Modules</td><td><code>use "math".</code> / <code>use "helpers.eng" as h.</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="stdlib">
+    <h2>Standard Library</h2>
+    <ul>
+      <li><strong>Collections:</strong> <code>length</code>, <code>push</code>, <code>pop</code>, <code>remove</code>, <code>slice</code>, <code>contains</code>, <code>keys</code>, <code>values</code>, <code>has_key</code>, <code>get</code>, <code>delete</code>, <code>range</code></li>
+      <li><strong>Types:</strong> <code>type_of</code>, <code>to_text</code>, <code>to_number</code></li>
+      <li><strong>File I/O:</strong> <code>read_file</code>, <code>write_file</code>, <code>append_file</code>, <code>file_exists</code></li>
+      <li><strong>math:</strong> <code>abs</code>, <code>floor</code>, <code>ceil</code>, <code>round</code>, <code>round_to</code>, <code>format</code>, <code>sqrt</code>, <code>pow</code>, <code>min</code>, <code>max</code>, <code>pi</code></li>
+      <li><strong>text:</strong> <code>upper</code>, <code>lower</code>, <code>trim</code>, <code>split</code>, <code>join</code>, <code>replace</code>, <code>starts_with</code>, <code>ends_with</code>, <code>index_of</code>, <code>repeat</code>, <code>chars</code></li>
+      <li><strong>time:</strong> <code>now</code>, <code>now_ms</code>, <code>format</code>, <code>sleep</code></li>
+    </ul>
+  </section>
+
+  <section id="security">
+    <h2>Sandbox &amp; File I/O Security</h2>
+    <pre><code>engo run --max-steps 100000 --timeout 2s --max-collection 10000 --no-io script.eng
+engo run --allow-dir ./workspace --max-file-size 1048576 script.eng</code></pre>
+    <p>All resource caps and file I/O security violations are uncatchable by <code>try ... on error</code>. Directory jails resolve symlinks and reject parent-directory escapes, empty paths, and null bytes.</p>
+  </section>
+
+  <section id="cli">
+    <h2>CLI Commands</h2>
+    <table>
+      <thead>
+        <tr><th>Command</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>engo repl</code></td><td>Start interactive shell</td></tr>
+        <tr><td><code>engo run [flags] [file.eng]</code></td><td>Execute a program</td></tr>
+        <tr><td><code>engo fmt [-w|-c] &lt;file.eng&gt;</code></td><td>Format or verify source formatting</td></tr>
+        <tr><td><code>engo check [file.eng]</code></td><td>Validate syntax, imports, and bytecode</td></tr>
+        <tr><td><code>engo test [path]</code></td><td>Run <code>*_test.eng</code> test suites</td></tr>
+        <tr><td><code>engo build [file.eng] [-o out]</code></td><td>Create a standalone executable</td></tr>
+        <tr><td><code>engo version</code></td><td>Print installed Engo version</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+<footer>
+  Engo 1.0.0 — MIT License — Copyright (c) 2026 Sabtain Ali
+</footer>
+</body>
+</html>
