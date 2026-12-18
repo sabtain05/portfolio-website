@@ -51,13 +51,31 @@ header {
   color: var(--text);
   text-decoration: none;
 }
-.links { display: flex; gap: 18px; flex-wrap: wrap; }
+.links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
 .links a {
   color: var(--muted);
   text-decoration: none;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
 }
 .links a:hover { color: var(--text); }
+.links a.nav-pill {
+  color: #56d364;
+  background: var(--accent-soft);
+  border: 1px solid rgba(86, 211, 100, 0.35);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+.links a.nav-pill:hover {
+  background: rgba(46, 160, 67, 0.25);
+  color: var(--text);
+}
 main {
   max-width: 980px;
   margin: 0 auto;
@@ -84,14 +102,28 @@ main {
   gap: 14px;
   margin: 24px 0;
 }
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  margin: 16px 0;
+}
 .card {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 16px;
 }
-.card h3 { margin: 0 0 6px; font-size: 1rem; color: #56d364; }
+.card h3 { margin: 0 0 8px; font-size: 1rem; color: #56d364; }
+.card h3.muted-title { color: var(--text); }
 .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.card ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.card li { margin-bottom: 6px; }
 section { margin-top: 44px; }
 h2 {
   font-size: 1.45rem;
@@ -164,10 +196,13 @@ footer a:hover {
     </a>
     <div class="links">
       <a href="#quickstart">Quickstart</a>
+      <a href="#use-cases">Use Cases</a>
       <a href="#syntax">Syntax</a>
-      <a href="#stdlib">Standard Library</a>
+      <a href="#stdlib">Stdlib</a>
       <a href="#security">Security</a>
       <a href="#cli">CLI</a>
+      <a class="nav-pill" href="https://github.com/sabtain05/engo" target="_blank" rel="noopener">GitHub</a>
+      <a class="nav-pill" href="https://marketplace.visualstudio.com/items?itemName=sa-developers.engo-language" target="_blank" rel="noopener">VS Code</a>
     </div>
   </nav>
 </header>
@@ -206,12 +241,37 @@ end each.</code></pre>
 
   <section id="quickstart">
     <h2>Quickstart</h2>
-    <p>Write a <code>hello.eng</code> file, run it directly, or compile it into a standalone executable:</p>
-    <pre><code>engo run hello.eng
-engo check hello.eng
-engo fmt -w hello.eng
-engo build hello.eng -o hello</code></pre>
-    <p>Editor support is available via <a class="ext" href="https://marketplace.visualstudio.com/items?itemName=sa-developers.engo-language" target="_blank" rel="noopener">Engo Programming Language Support</a> on the Visual Studio Marketplace.</p>
+    <p>Download a prebuilt binary from <a class="ext" href="https://github.com/sabtain05/engo/releases" target="_blank" rel="noopener">GitHub Releases</a> or build from source with Go:</p>
+    <pre><code>git clone https://github.com/sabtain05/engo.git
+cd engo
+go build -o engo ./cmd/engo
+./engo run examples/errors.eng
+./engo build examples/errors.eng -o errors_app</code></pre>
+    <p>Install editor support from the Visual Studio Marketplace: <a class="ext" href="https://marketplace.visualstudio.com/items?itemName=sa-developers.engo-language" target="_blank" rel="noopener">Engo Programming Language Support</a>.</p>
+  </section>
+
+  <section id="use-cases">
+    <h2>Where to Use Engo</h2>
+    <p>Engo is a <strong>general-purpose CLI and scripting language</strong> designed for readable local automation, terminal tools, education, and safe sandboxed script execution.</p>
+    <div class="two-col">
+      <div class="card">
+        <h3>Great Fit Today</h3>
+        <ul>
+          <li>CLI tools, utilities, and single-binary terminal apps via <code>engo build</code></li>
+          <li>Local automation scripts and text, file, or log processing</li>
+          <li>Sandboxed execution of untrusted scripts (<code>--max-steps</code>, <code>--timeout</code>, <code>--no-io</code>, <code>--allow-dir</code>)</li>
+          <li>Learning and teaching programming fundamentals with plain-English syntax</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="muted-title">Not Built For (Yet)</h3>
+        <ul>
+          <li><strong>Web Frontend:</strong> Browsers run JavaScript and WebAssembly; Engo runs on its native Go bytecode VM.</li>
+          <li><strong>Full Web Backends:</strong> No built-in HTTP server/client, JSON parser, database drivers, or third-party package manager yet.</li>
+          <li><strong>GUI / Mobile Apps:</strong> Focused strictly on terminal and script workflows.</li>
+        </ul>
+      </div>
+    </div>
   </section>
 
   <section id="syntax">
@@ -270,7 +330,7 @@ engo run --allow-dir ./workspace --max-file-size 1048576 script.eng</code></pre>
 </main>
 <footer>
   <span>Engo &copy; 2026</span>
-  <span><a href="https://sabtainali.me">A Sabtain Ali production</a></span>
+  <span><a href="https://www.sabtainali.me">A Sabtain Ali production</a></span>
 </footer>
 </body>
 </html>
