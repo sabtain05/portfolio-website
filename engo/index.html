@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Engo — Natural-English Programming Language</title>
-<meta name="description" content="Engo is a dynamically typed, natural-English programming language compiled to bytecode and executed on a fast Go VM.">
+<meta name="description" content="Complete documentation for Engo — a dynamically typed, natural-English programming language compiled to bytecode and executed on a fast Go VM.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23111'/><text x='50%' y='50%' dominant-baseline='central' text-anchor='middle' font-family='serif' font-size='60' font-style='italic' fill='white'>S</text></svg>" />
 <style>
 :root {
@@ -18,6 +18,7 @@
   --code-bg: #0b1015;
 }
 * { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -54,13 +55,13 @@ header {
 .links {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 .links a {
   color: var(--muted);
   text-decoration: none;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 .links a:hover { color: var(--text); }
 .links a.nav-pill {
@@ -69,7 +70,7 @@ header {
   border: 1px solid rgba(86, 211, 100, 0.35);
   padding: 3px 10px;
   border-radius: 999px;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 500;
 }
 .links a.nav-pill:hover {
@@ -93,7 +94,7 @@ main {
 .hero p {
   margin: 0 0 22px;
   color: var(--muted);
-  max-width: 680px;
+  max-width: 700px;
   font-size: 1.05rem;
 }
 .grid {
@@ -124,13 +125,25 @@ main {
   font-size: 0.92rem;
 }
 .card li { margin-bottom: 6px; }
-section { margin-top: 44px; }
+section {
+  margin-top: 48px;
+  scroll-margin-top: 72px;
+}
 h2 {
   font-size: 1.45rem;
   margin: 0 0 14px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
 }
+h3.sub {
+  font-size: 1.05rem;
+  margin: 22px 0 8px;
+  color: #56d364;
+}
+p, li { color: var(--muted); }
+p strong, li strong, td strong { color: var(--text); }
+ul { padding-left: 20px; }
+li { margin-bottom: 6px; }
 a.ext { color: #56d364; text-decoration: none; }
 a.ext:hover { text-decoration: underline; }
 pre {
@@ -140,6 +153,7 @@ pre {
   padding: 16px;
   overflow-x: auto;
   font-size: 0.9rem;
+  color: var(--text);
 }
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -147,22 +161,26 @@ code {
 }
 p code, li code, td code {
   background: var(--panel);
+  color: var(--text);
   padding: 2px 6px;
   border-radius: 4px;
   border: 1px solid var(--border);
 }
+.table-wrap { overflow-x: auto; }
 table {
   width: 100%;
   border-collapse: collapse;
   margin: 14px 0;
-  font-size: 0.92rem;
+  font-size: 0.91rem;
 }
 th, td {
   text-align: left;
   padding: 10px 12px;
   border-bottom: 1px solid var(--border);
+  vertical-align: top;
 }
 th { color: #56d364; background: var(--panel); }
+td { color: var(--muted); }
 footer {
   max-width: 980px;
   margin: 0 auto;
@@ -188,7 +206,7 @@ footer a:hover {
 <body>
 <header>
   <nav class="nav">
-    <a class="brand" href="">
+    <a class="brand" href="#top">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="32" height="32" style="display:block;" aria-hidden="true">
         <text x="64" y="54%" dominant-baseline="central" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="900" letter-spacing="-3" fill="#228B22" text-anchor="middle">EO</text>
       </svg>
@@ -197,6 +215,7 @@ footer a:hover {
     <div class="links">
       <a href="#quickstart">Quickstart</a>
       <a href="#use-cases">Use Cases</a>
+      <a href="#types">Types</a>
       <a href="#syntax">Syntax</a>
       <a href="#stdlib">Stdlib</a>
       <a href="#security">Security</a>
@@ -235,7 +254,7 @@ end each.</code></pre>
     </div>
     <div class="card">
       <h3>1.0 Stability</h3>
-      <p>Frozen language specification with semantic versioning and prebuilt binaries for Windows, Linux, and macOS.</p>
+      <p>Frozen language specification under the MIT License with semantic versioning and prebuilt binaries for Windows, Linux, and macOS.</p>
     </div>
   </div>
 
@@ -252,7 +271,7 @@ go build -o engo ./cmd/engo
 
   <section id="use-cases">
     <h2>Where to Use Engo</h2>
-    <p>Engo is a <strong>general-purpose CLI and scripting language</strong> designed for readable local automation, terminal tools, education, and safe sandboxed script execution.</p>
+    <p>Engo is a <strong>general-purpose CLI and scripting language</strong> built for readable local automation, terminal tools, education, and safe sandboxed script execution.</p>
     <div class="two-col">
       <div class="card">
         <h3>Great Fit Today</h3>
@@ -274,58 +293,164 @@ go build -o engo ./cmd/engo
     </div>
   </section>
 
+  <section id="lexical">
+    <h2>Lexical Rules</h2>
+    <ul>
+      <li><strong>Sentence terminators:</strong> Every statement ends with a period (<code>.</code> followed by whitespace or end-of-file) or a line break. Because periods require trailing whitespace, decimals (<code>3.14</code>) and qualified calls (<code>math.sqrt</code>) parse unambiguously.</li>
+      <li><strong>Case sensitivity:</strong> Keywords are case-insensitive; variable and function identifiers are case-sensitive.</li>
+      <li><strong>Comments:</strong> <code>#</code> starts a line comment running to the end of the line.</li>
+      <li><strong>Identifiers:</strong> Start with a letter or <code>_</code>, followed by letters, digits, or <code>_</code>.</li>
+      <li><strong>Contextual noise words:</strong> <code>named</code> and <code>called</code> are skipped only directly after <code>create variable</code>; <code>please</code> is skipped only at the start of a statement. Everywhere else they are ordinary identifiers.</li>
+      <li><strong>Block closing:</strong> <code>stop here.</code> closes any open block except the <code>try</code> half before <code>on error</code>.</li>
+    </ul>
+  </section>
+
+  <section id="types">
+    <h2>Values, Types &amp; Rules</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Examples</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>number (whole)</strong></td><td><code>42</code>, <code>-7</code></td><td>64-bit signed integer; overflow raises a runtime error instead of wrapping</td></tr>
+          <tr><td><strong>number (decimal)</strong></td><td><code>3.14</code>, <code>0.5</code></td><td>IEEE 754 float64; displayed with a decimal point (e.g. <code>10.0</code>)</td></tr>
+          <tr><td><strong>text</strong></td><td><code>"hello"</code></td><td>Escapes: <code>\n</code>, <code>\t</code>, <code>\r</code>, <code>\"</code>, <code>\\</code>; 0-indexed by Unicode character</td></tr>
+          <tr><td><strong>boolean</strong></td><td><code>true</code>, <code>false</code></td><td>Logical truth values</td></tr>
+          <tr><td><strong>list</strong></td><td><code>[1, 2, 3]</code>, <code>[]</code></td><td>Mutable, 0-indexed; <code>plus</code> / <code>+</code> concatenates two lists</td></tr>
+          <tr><td><strong>map</strong></td><td><code>{"a": 1, "b": 2}</code>, <code>{}</code></td><td>Mutable; keys may be text, whole numbers, or booleans; displayed in sorted key order</td></tr>
+          <tr><td><strong>nothing</strong></td><td><code>nothing</code></td><td>Explicit empty value</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>Uninitialized variables:</strong> Reading a variable before assigning a value raises a runtime error (no silent nulls).</li>
+      <li><strong>Truthiness:</strong> <code>nothing</code>, <code>false</code>, <code>0</code>, <code>0.0</code>, <code>""</code>, <code>[]</code>, and <code>{}</code> are false; all other values are true.</li>
+      <li><strong>Equality:</strong> <code>equals</code> (<code>==</code>) and <code>is not equal to</code> (<code>!=</code>) compare lists and maps structurally (deep equality). Whole and decimal numbers with the same numeric value (<code>2</code> and <code>2.0</code>) are equal.</li>
+    </ul>
+  </section>
+
+  <section id="operators">
+    <h2>Operators</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Category</th><th>Forms</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Arithmetic</strong></td><td><code>plus</code> (<code>+</code>), <code>minus</code> (<code>-</code>), <code>times</code> (<code>*</code>), <code>divided by</code> (<code>/</code>), <code>modulo</code> (<code>%</code>)</td></tr>
+          <tr><td><strong>Comparison</strong></td><td><code>equals</code> (<code>==</code>), <code>is not equal to</code> (<code>!=</code>), <code>is greater than</code> (<code>&gt;</code>), <code>is less than</code> (<code>&lt;</code>), <code>is at least</code> (<code>&gt;=</code>), <code>is at most</code> (<code>&lt;=</code>)</td></tr>
+          <tr><td><strong>Logical</strong></td><td><code>and</code>, <code>or</code>, <code>not</code></td></tr>
+          <tr><td><strong>Unary</strong></td><td><code>-x</code>, <code>not x</code></td></tr>
+          <tr><td><strong>Indexing</strong></td><td><code>list[i]</code>, <code>map[key]</code>, <code>text[i]</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Division or modulo by zero raises a catchable runtime error.</p>
+  </section>
+
   <section id="syntax">
-    <h2>Core Syntax</h2>
-    <table>
-      <thead>
-        <tr><th>Feature</th><th>Example</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Variables</td><td><code>create variable named score set to 10.</code> / <code>score is now 20.</code></td></tr>
-        <tr><td>Conditionals</td><td><code>check if score is at least 10. ... otherwise. ... end check.</code></td></tr>
-        <tr><td>Loops</td><td><code>repeat while x is less than 5. ... end repeat.</code> / <code>for each item in list. ... end each.</code></td></tr>
-        <tr><td>Functions</td><td><code>define add with a and b. give back a plus b. end define.</code></td></tr>
-        <tr><td>Errors</td><td><code>try. raise "boom". on error as err. show err. end try.</code></td></tr>
-        <tr><td>Modules</td><td><code>use "math".</code> / <code>use "helpers.eng" as h.</code></td></tr>
-      </tbody>
-    </table>
+    <h2>Statements &amp; Control Flow</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Statement</th><th>Forms</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Declare</strong></td><td><code>create variable named x.</code> / <code>create variable named x set to 10.</code> (also <code>called</code>, <code>make dynamic field x ...</code>)</td></tr>
+          <tr><td><strong>Assign</strong></td><td><code>x is now 20.</code> (also <code>x set to 20.</code>)</td></tr>
+          <tr><td><strong>Index assign</strong></td><td><code>items[0] is now 99.</code> / <code>user["age"] is now 25.</code></td></tr>
+          <tr><td><strong>Print</strong></td><td><code>show value.</code></td></tr>
+          <tr><td><strong>Input</strong></td><td><code>create variable named name set to ask "Your name: ".</code> (prints prompt without newline and reads one line)</td></tr>
+          <tr><td><strong>Condition</strong></td><td><code>check if cond.</code> ... <code>otherwise check if cond.</code> ... <code>otherwise.</code> ... <code>end check.</code> (also <code>in case that</code>)</td></tr>
+          <tr><td><strong>While loop</strong></td><td><code>repeat while cond.</code> ... <code>end repeat.</code></td></tr>
+          <tr><td><strong>Until loop</strong></td><td><code>repeat until cond.</code> ... <code>end repeat.</code></td></tr>
+          <tr><td><strong>For-each loop</strong></td><td><code>for each item in collection.</code> ... <code>end each.</code> (iterates over list elements, text characters, or sorted map keys)</td></tr>
+          <tr><td><strong>Error handling</strong></td><td><code>try.</code> ... <code>on error [as err].</code> ... <code>end try.</code></td></tr>
+          <tr><td><strong>Raise error</strong></td><td><code>raise "something failed".</code></td></tr>
+          <tr><td><strong>Function def</strong></td><td><code>define name.</code> / <code>define name with a and b.</code> ... <code>end define.</code></td></tr>
+          <tr><td><strong>Return</strong></td><td><code>give back value.</code> / <code>give back.</code> (valid only inside functions)</td></tr>
+          <tr><td><strong>Function call</strong></td><td><code>call name.</code> / <code>call name with 1 and 2.</code> / <code>call module.name with ...</code></td></tr>
+          <tr><td><strong>Import</strong></td><td><code>use "math".</code> / <code>use "helpers.eng".</code> / <code>use "helpers.eng" as h.</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="modules">
+    <h2>Modules</h2>
+    <ul>
+      <li><code>use "math".</code>, <code>use "text".</code>, and <code>use "time".</code> declare standard library modules.</li>
+      <li><code>use "helpers.eng".</code> loads a local Engo file relative to the current file into scope.</li>
+      <li><code>use "helpers.eng" as h.</code> namespaces imported functions under <code>h.&lt;name&gt;</code>.</li>
+      <li>Circular imports are detected and rejected; importing the same file twice loads it once.</li>
+    </ul>
   </section>
 
   <section id="stdlib">
     <h2>Standard Library</h2>
+
+    <h3 class="sub">Core Builtins</h3>
     <ul>
-      <li><strong>Collections:</strong> <code>length</code>, <code>push</code>, <code>pop</code>, <code>remove</code>, <code>slice</code>, <code>contains</code>, <code>keys</code>, <code>values</code>, <code>has_key</code>, <code>get</code>, <code>delete</code>, <code>range</code></li>
-      <li><strong>Types:</strong> <code>type_of</code>, <code>to_text</code>, <code>to_number</code></li>
-      <li><strong>File I/O:</strong> <code>read_file</code>, <code>write_file</code>, <code>append_file</code>, <code>file_exists</code></li>
-      <li><strong>math:</strong> <code>abs</code>, <code>floor</code>, <code>ceil</code>, <code>round</code>, <code>round_to</code>, <code>format</code>, <code>sqrt</code>, <code>pow</code>, <code>min</code>, <code>max</code>, <code>pi</code></li>
-      <li><strong>text:</strong> <code>upper</code>, <code>lower</code>, <code>trim</code>, <code>split</code>, <code>join</code>, <code>replace</code>, <code>starts_with</code>, <code>ends_with</code>, <code>index_of</code>, <code>repeat</code>, <code>chars</code></li>
-      <li><strong>time:</strong> <code>now</code>, <code>now_ms</code>, <code>format</code>, <code>sleep</code></li>
+      <li><strong>Collections:</strong> <code>length(v)</code>, <code>push(list, item)</code>, <code>pop(list)</code>, <code>remove(list, index)</code>, <code>slice(seq, start, end)</code>, <code>contains(container, item)</code>, <code>keys(map)</code>, <code>values(map)</code>, <code>has_key(map, key)</code>, <code>get(map, key, fallback)</code>, <code>delete(map, key)</code>, <code>range(start, end)</code></li>
+      <li><strong>Types &amp; Conversions:</strong> <code>type_of(v)</code>, <code>to_text(v)</code>, <code>to_number(v)</code></li>
+      <li><strong>File I/O:</strong> <code>read_file(path)</code>, <code>write_file(path, content)</code>, <code>append_file(path, content)</code>, <code>file_exists(path)</code></li>
     </ul>
+
+    <h3 class="sub">math</h3>
+    <p><code>math.abs(x)</code>, <code>math.floor(x)</code>, <code>math.ceil(x)</code>, <code>math.round(x)</code>, <code>math.round_to(x, places)</code>, <code>math.format(x, places)</code>, <code>math.sqrt(x)</code>, <code>math.pow(base, exp)</code>, <code>math.min(a, b)</code>, <code>math.max(a, b)</code>, <code>math.pi()</code></p>
+
+    <h3 class="sub">text</h3>
+    <p><code>text.upper(s)</code>, <code>text.lower(s)</code>, <code>text.trim(s)</code>, <code>text.split(s, sep)</code>, <code>text.join(list, sep)</code>, <code>text.replace(s, old, new)</code>, <code>text.starts_with(s, prefix)</code>, <code>text.ends_with(s, suffix)</code>, <code>text.index_of(s, sub)</code>, <code>text.repeat(s, count)</code>, <code>text.chars(s)</code></p>
+
+    <h3 class="sub">time</h3>
+    <p><code>time.now()</code>, <code>time.now_ms()</code>, <code>time.format(unixSeconds, layout)</code>, <code>time.sleep(ms)</code></p>
+    <p><code>layout</code> accepts <code>"date"</code>, <code>"datetime"</code>, <code>"rfc3339"</code>, or any Go time layout string in UTC. <code>time.sleep</code> accepts <code>0</code> to <code>60000</code> ms.</p>
   </section>
 
   <section id="security">
-    <h2>Sandbox &amp; File I/O Security</h2>
+    <h2>Error Handling &amp; Sandbox Security</h2>
+    <p>Runtime errors include line numbers and call stack traces. Ordinary errors (<code>raise</code>, division by zero, bounds errors, missing files) can be caught with <code>try. ... on error as err. ... end try.</code>.</p>
     <pre><code>engo run --max-steps 100000 --timeout 2s --max-collection 10000 --no-io script.eng
 engo run --allow-dir ./workspace --max-file-size 1048576 script.eng</code></pre>
-    <p>All resource caps and file I/O security violations are uncatchable by <code>try ... on error</code>. Directory jails resolve symlinks and reject parent-directory escapes, empty paths, and null bytes.</p>
+    <ul>
+      <li><strong>Uncatchable limits:</strong> <code>--max-steps</code>, <code>--timeout</code>, <code>--max-collection</code>, stack/call-depth overflow, and file I/O security policy violations cannot be caught by <code>try ... on error</code>.</li>
+      <li><strong><code>--no-io</code>:</strong> Disables <code>read_file</code>, <code>write_file</code>, <code>append_file</code>, and <code>file_exists</code>.</li>
+      <li><strong><code>--allow-dir DIR</code>:</strong> Resolves symlinks (including parent paths for new files) and blocks any access outside <code>DIR</code>.</li>
+      <li><strong><code>--max-file-size BYTES</code>:</strong> Caps file read, write, and append size (default: 10 MiB). Empty paths, null bytes, and reading directories are always rejected.</li>
+    </ul>
+  </section>
+
+  <section id="testing">
+    <h2>Writing Tests</h2>
+    <p>Name test files <code>*_test.eng</code> and define zero-argument functions starting with <code>test_</code>. Any unhandled <code>raise</code> or runtime error fails that test:</p>
+    <pre><code>define test_addition.
+    create variable named total set to 2 plus 2.
+    check if total is not equal to 4.
+        raise "expected 4".
+    end check.
+end define.</code></pre>
+    <p>Run all test suites in a directory with <code>engo test .</code>.</p>
   </section>
 
   <section id="cli">
-    <h2>CLI Commands</h2>
-    <table>
-      <thead>
-        <tr><th>Command</th><th>Purpose</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><code>engo repl</code></td><td>Start interactive shell</td></tr>
-        <tr><td><code>engo run [flags] [file.eng]</code></td><td>Execute a program</td></tr>
-        <tr><td><code>engo fmt [-w|-c] &lt;file.eng&gt;</code></td><td>Format or verify source formatting</td></tr>
-        <tr><td><code>engo check [file.eng]</code></td><td>Validate syntax, imports, and bytecode</td></tr>
-        <tr><td><code>engo test [path]</code></td><td>Run <code>*_test.eng</code> test suites</td></tr>
-        <tr><td><code>engo build [file.eng] [-o out]</code></td><td>Create a standalone executable</td></tr>
-        <tr><td><code>engo version</code></td><td>Print installed Engo version</td></tr>
-      </tbody>
-    </table>
+    <h2>CLI Reference</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Command</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>engo repl</code></td><td>Start the interactive shell</td></tr>
+          <tr><td><code>engo run [flags] [file.eng]</code></td><td>Execute a program (default: <code>main.eng</code>)</td></tr>
+          <tr><td><code>engo fmt [-w|-c] &lt;file.eng&gt;...</code></td><td>Format source code (<code>-w</code> writes in place, <code>-c</code> checks only)</td></tr>
+          <tr><td><code>engo check [file.eng]</code></td><td>Validate syntax, imports, and bytecode without running</td></tr>
+          <tr><td><code>engo test [path]</code></td><td>Discover <code>*_test.eng</code> files and run <code>test_*</code> functions</td></tr>
+          <tr><td><code>engo build [file.eng] [-o out]</code></td><td>Bundle compiled bytecode and VM into one standalone executable</td></tr>
+          <tr><td><code>engo version</code></td><td>Print the installed Engo version</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 </main>
 <footer>
