@@ -1,0 +1,3875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Engo Tutorial — Learn Engo</title>
+<style>
+:root {
+  --green: #04AA6D;
+  --green-hover: #059862;
+  --green-soft: #D9EEE1;
+  --green-tint: #F1FAF4;
+  --dark-nav: #282A35;
+  --dark-nav-hover: #000000;
+  --sidebar-bg: #E7E9EB;
+  --sidebar-hover: #CCCCCC;
+  --card-bg: #E7E9EB;
+  --white: #FFFFFF;
+  --text: #111827;
+  --text-muted: #4B5563;
+  --border: #D1D5DB;
+  --code-bg: #FFFFFF;
+  --warn-bg: #FFF4A3;
+  --warn-border: #E5C100;
+  --danger: #DC2626;
+  --danger-bg: #FEF2F2;
+  --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: Consolas, "Cascadia Code", "Courier New", monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: var(--white);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  height: 100%;
+  overflow-x: hidden;
+}
+a { color: var(--green-hover); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font-family: inherit; cursor: pointer; }
+
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  background: var(--white);
+  border-bottom: 1px solid #E5E7EB;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  z-index: 100;
+  gap: 12px;
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.menu-toggle {
+  display: none;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--text);
+}
+.brand-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  padding: 4px 6px;
+  border-radius: 6px;
+  color: var(--text);
+}
+.brand-btn:hover { background: #F3F4F6; }
+.brand-name {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+.top-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+}
+.top-nav-btn {
+  background: transparent;
+  border: none;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  border-radius: 6px;
+}
+.top-nav-btn:hover { background: var(--green); color: var(--white); }
+
+.topbar-search {
+  position: relative;
+  flex: 1;
+  max-width: 280px;
+}
+.topbar-search input {
+  width: 100%;
+  height: 36px;
+  padding: 0 34px 0 14px;
+  border: 1px solid #C5CAD1;
+  border-radius: 999px;
+  font-size: 14px;
+  outline: none;
+  background: var(--white);
+  color: var(--text);
+}
+.topbar-search input:focus { border-color: var(--green); box-shadow: 0 0 0 2px rgba(4, 170, 109, 0.18); }
+.search-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #111827;
+  pointer-events: none;
+}
+.search-dropdown {
+  position: absolute;
+  top: 42px;
+  left: 0;
+  right: 0;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+  max-height: 320px;
+  overflow-y: auto;
+  display: none;
+  z-index: 200;
+}
+.search-dropdown.open { display: block; }
+.search-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 9px 14px;
+  border-bottom: 1px solid #F3F4F6;
+  font-size: 13px;
+  color: var(--text);
+}
+.search-item:hover { background: var(--green-tint); }
+.search-item-sub {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ext-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--white);
+  white-space: nowrap;
+}
+.ext-pill:hover { background: #F3F4F6; text-decoration: none; }
+.btn-playground-top {
+  background: var(--green);
+  color: var(--white);
+  border: none;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.btn-playground-top:hover { background: var(--green-hover); }
+
+.subnav {
+  position: fixed;
+  top: 56px;
+  left: 0;
+  right: 0;
+  height: 38px;
+  background: var(--dark-nav);
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+  z-index: 99;
+}
+.subnav::-webkit-scrollbar { display: none; }
+.subnav-tab {
+  background: transparent;
+  border: none;
+  color: #F1F1F1;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  padding: 0 14px;
+  height: 38px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.subnav-tab:hover { background: var(--dark-nav-hover); }
+.subnav-tab.active { background: var(--green); color: var(--white); }
+
+.layout {
+  display: flex;
+  padding-top: 94px;
+  min-height: 100vh;
+  background: var(--white);
+}
+.sidebar {
+  position: fixed;
+  top: 94px;
+  left: 0;
+  bottom: 0;
+  width: 245px;
+  background: var(--sidebar-bg);
+  overflow-y: auto;
+  padding: 14px 0 40px 0;
+  border-right: 1px solid #D8DCE0;
+  z-index: 80;
+}
+.sidebar-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  padding: 14px 16px 6px 16px;
+  letter-spacing: 0.2px;
+}
+.sidebar-section-title:first-child { padding-top: 4px; }
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 6px 16px;
+  font-size: 14px;
+  color: #1F2937;
+  line-height: 1.4;
+}
+.sidebar-link:hover { background: var(--sidebar-hover); }
+.sidebar-link.active {
+  background: var(--green);
+  color: var(--white);
+  font-weight: 600;
+}
+.sidebar-check {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green-hover);
+  margin-left: 6px;
+  flex-shrink: 0;
+}
+.sidebar-link.active .sidebar-check { color: var(--white); }
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 75;
+}
+.sidebar-backdrop.open { display: block; }
+
+.main-wrap {
+  margin-left: 245px;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+}
+.content {
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 32px 48px 32px;
+  flex: 1;
+}
+.lesson-title {
+  font-size: 36px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 16px;
+  line-height: 1.2;
+}
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.btn-nav {
+  background: var(--green);
+  color: var(--white);
+  border: none;
+  padding: 9px 18px;
+  border-radius: 5px;
+  font-size: 15px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-nav:hover { background: var(--green-hover); }
+.btn-nav.outline {
+  background: var(--white);
+  color: var(--text);
+  border: 1px solid #9CA3AF;
+}
+.btn-nav.outline:hover { background: #F3F4F6; }
+.btn-nav:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.progress-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0 18px 0;
+  border-bottom: 1px solid #E5E7EB;
+  margin-bottom: 24px;
+}
+.progress-track {
+  flex: 1;
+  height: 8px;
+  background: #E5E7EB;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+.progress-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.btn-reset-progress {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.btn-reset-progress:hover { background: #F3F4F6; color: var(--text); }
+
+.intro-panel {
+  background: var(--green-soft);
+  padding: 28px 30px;
+  border-radius: 6px;
+  margin-bottom: 26px;
+}
+.intro-panel h2 {
+  font-size: 26px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.intro-panel p {
+  font-size: 16px;
+  margin-bottom: 10px;
+  color: #1F2937;
+}
+.btn-green-lg {
+  background: var(--green);
+  color: var(--white);
+  border: none;
+  padding: 11px 22px;
+  border-radius: 5px;
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-green-lg:hover { background: var(--green-hover); }
+
+.section-heading {
+  font-size: 24px;
+  font-weight: 500;
+  margin: 26px 0 12px 0;
+  color: var(--text);
+}
+.sub-heading {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 20px 0 8px 0;
+  color: var(--text);
+}
+.prose p { margin-bottom: 13px; font-size: 15.5px; color: #1F2937; }
+.prose ul, .prose ol { margin: 0 0 16px 24px; }
+.prose li { margin-bottom: 6px; font-size: 15.5px; color: #1F2937; }
+code.inline {
+  background: #F3F4F6;
+  color: #B91C1C;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+}
+
+.note-box {
+  background: var(--warn-bg);
+  border-left: 5px solid var(--warn-border);
+  padding: 14px 18px;
+  margin: 18px 0;
+  border-radius: 0 5px 5px 0;
+  font-size: 14.5px;
+}
+.tip-box {
+  background: var(--green-soft);
+  border-left: 5px solid var(--green);
+  padding: 14px 18px;
+  margin: 18px 0;
+  border-radius: 0 5px 5px 0;
+  font-size: 14.5px;
+}
+
+.example-card {
+  background: var(--card-bg);
+  padding: 18px 20px;
+  border-radius: 6px;
+  margin: 20px 0;
+}
+.example-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  gap: 10px;
+}
+.example-title {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--text);
+}
+.btn-copy-code {
+  background: var(--white);
+  border: 1px solid #BDBDBD;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+.btn-copy-code:hover { background: #F3F4F6; }
+.code-block {
+  background: var(--code-bg);
+  border-left: 4px solid var(--green);
+  padding: 12px 16px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre;
+  color: #111827;
+  margin-bottom: 14px;
+}
+.kw { color: #005CC5; font-weight: 600; }
+.str { color: #A31515; }
+.num { color: #098658; }
+.cm { color: #008000; font-style: italic; }
+.bi { color: #795E26; font-weight: 600; }
+
+.btn-try {
+  background: var(--green);
+  color: var(--white);
+  border: none;
+  padding: 8px 16px;
+  border-radius: 5px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.btn-try:hover { background: var(--green-hover); }
+
+.data-table-wrap {
+  overflow-x: auto;
+  margin: 16px 0 22px 0;
+}
+table.w3-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #D1D5DB;
+  font-size: 14px;
+}
+table.w3-table th {
+  background: #F3F4F6;
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 2px solid #D1D5DB;
+  font-weight: 700;
+  color: var(--text);
+}
+table.w3-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #E5E7EB;
+  vertical-align: top;
+}
+table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
+
+.exercise-card {
+  background: var(--dark-nav);
+  color: var(--white);
+  border-radius: 8px;
+  padding: 24px 26px;
+  margin: 30px 0 24px 0;
+}
+.exercise-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.exercise-title {
+  font-size: 22px;
+  font-weight: 600;
+}
+.exercise-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #3B3E4D;
+  color: #D1D5DB;
+}
+.exercise-badge.done {
+  background: var(--green);
+  color: var(--white);
+}
+.exercise-prompt {
+  font-size: 15px;
+  color: #E5E7EB;
+  margin-bottom: 14px;
+}
+.exercise-box {
+  background: var(--white);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 16px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 14px;
+  overflow-x: auto;
+}
+.exercise-blank-input {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  padding: 3px 8px;
+  border: 2px solid var(--green);
+  border-radius: 4px;
+  background: #F9FAFB;
+  color: var(--text);
+  outline: none;
+  min-width: 90px;
+}
+.exercise-blank-input:focus { background: var(--white); box-shadow: 0 0 0 2px rgba(4,170,109,0.25); }
+.exercise-textarea {
+  width: 100%;
+  min-height: 110px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  padding: 12px;
+  border: 2px solid #D1D5DB;
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: #111827;
+  resize: vertical;
+  line-height: 1.5;
+}
+.exercise-textarea:focus { outline: none; border-color: var(--green); }
+.exercise-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.btn-ex-submit {
+  background: var(--green);
+  color: var(--white);
+  border: none;
+  padding: 9px 18px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.btn-ex-submit:hover { background: var(--green-hover); }
+.btn-ex-sec {
+  background: #3E4152;
+  color: var(--white);
+  border: none;
+  padding: 9px 14px;
+  border-radius: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.btn-ex-sec:hover { background: #52566B; }
+.exercise-feedback {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 5px;
+  font-size: 14px;
+  display: none;
+}
+.exercise-feedback.ok { display: block; background: #065F46; color: #ECFDF5; }
+.exercise-feedback.err { display: block; background: #991B1B; color: #FEF2F2; }
+.exercise-feedback.info { display: block; background: #374151; color: #F9FAFB; }
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+  margin: 22px 0;
+}
+.home-card {
+  background: #F9FAFB;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+.home-card h3 { font-size: 17px; font-weight: 700; color: var(--text); }
+.home-card p { font-size: 13.5px; color: var(--text-muted); }
+.home-card button {
+  align-self: flex-start;
+  background: var(--green);
+  color: var(--white);
+  border: none;
+  padding: 7px 14px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.home-card button:hover { background: var(--green-hover); }
+
+.quiz-card {
+  background: #F9FAFB;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+.quiz-q { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+.quiz-opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  background: var(--white);
+  border: 1px solid #D1D5DB;
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--text);
+}
+.quiz-opt:hover { background: var(--green-tint); border-color: var(--green); }
+.quiz-opt.selected { border-color: var(--green); background: var(--green-soft); font-weight: 600; }
+.quiz-opt.correct { border-color: #059669; background: #D1FAE5; }
+.quiz-opt.wrong { border-color: #DC2626; background: #FEE2E2; }
+
+.ref-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 18px 0;
+}
+.ref-filter-bar input, .ref-filter-bar select {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+  background: var(--white);
+  color: var(--text);
+}
+.ref-filter-bar input { flex: 1; min-width: 200px; }
+
+.site-footer {
+  border-top: 1px solid #E5E7EB;
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  background: var(--white);
+}
+.site-footer a { color: var(--green-hover); font-weight: 600; }
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.72);
+  z-index: 300;
+  padding: 16px;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.tryit-modal {
+  background: var(--white);
+  width: 100%;
+  max-width: 1140px;
+  height: 88vh;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+}
+.tryit-header {
+  background: var(--sidebar-bg);
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.tryit-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tryit-title { font-weight: 700; font-size: 15px; color: var(--text); }
+.btn-run-code {
+  background: var(--green);
+  color: var(--white);
+  border: none;
+  padding: 7px 18px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.btn-run-code:hover { background: var(--green-hover); }
+.btn-try-sec {
+  background: var(--white);
+  border: 1px solid #BDBDBD;
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.btn-try-sec:hover { background: #F3F4F6; }
+.tryit-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 0;
+  background: #E7E9EB;
+  gap: 10px;
+  padding: 10px;
+}
+.tryit-pane {
+  background: var(--white);
+  border: 1px solid #D1D5DB;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.pane-bar {
+  background: #F9FAFB;
+  border-bottom: 1px solid #E5E7EB;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tryit-editor {
+  flex: 1;
+  width: 100%;
+  border: none;
+  padding: 14px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.55;
+  resize: none;
+  outline: none;
+  color: #111827;
+  background: var(--white);
+}
+.tryit-io-bar {
+  border-top: 1px solid #E5E7EB;
+  padding: 8px 12px;
+  background: #F9FAFB;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.io-field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+}
+.io-field input {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #D1D5DB;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background: var(--white);
+}
+.tryit-output {
+  flex: 1;
+  padding: 14px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-y: auto;
+  color: #111827;
+  background: var(--white);
+}
+.tryit-output.has-error { color: var(--danger); background: var(--danger-bg); }
+.vfs-panel {
+  border-top: 1px solid #E5E7EB;
+  padding: 8px 12px;
+  background: #F9FAFB;
+  max-height: 125px;
+  overflow-y: auto;
+  font-size: 12px;
+}
+.vfs-chip {
+  display: inline-block;
+  background: var(--white);
+  border: 1px solid #D1D5DB;
+  border-radius: 4px;
+  padding: 2px 7px;
+  margin: 2px 4px 2px 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+@media (max-width: 960px) {
+  .menu-toggle { display: inline-flex; }
+  .top-nav-links { display: none; }
+  .ext-pill { display: none; }
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .main-wrap { margin-left: 0; }
+  .content { padding: 20px 16px 36px 16px; }
+  .lesson-title { font-size: 28px; }
+  .tryit-body { grid-template-columns: 1fr; }
+  .tryit-io-bar { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="menu-toggle" id="menuToggleBtn" aria-label="Toggle Menu">&#9776;</button>
+    <button class="brand-btn" id="brandHomeBtn" title="Engo Tutorial Home">
+      <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="2" y="2" width="60" height="60" rx="12" fill="#04AA6D"/>
+        <text x="32" y="42" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="28" letter-spacing="-1">EO</text>
+      </svg>
+      <span class="brand-name">Engo</span>
+      </button>
+    <nav class="top-nav-links" aria-label="Primary">
+      <button class="top-nav-btn" data-jump="home">Tutorials</button>
+      <button class="top-nav-btn" data-jump="quiz">Quiz</button>
+      <button class="top-nav-btn" data-jump="reference">Reference</button>
+      <button class="top-nav-btn" data-jump="glossary">Keywords</button>
+    </nav>
+  </div>
+
+  <div class="topbar-search">
+    <input type="text" id="globalSearchInput" placeholder="Search Engo topics..." autocomplete="off" aria-label="Search Engo topics">
+    <span class="search-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg></span>
+    <div class="search-dropdown" id="searchDropdown"></div>
+  </div>
+
+  <div class="topbar-right">
+    <a class="ext-pill" href="https://github.com/sabtain05/engo" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <a class="ext-pill" href="https://marketplace.visualstudio.com/items?itemName=sa-developers.engo-language" target="_blank" rel="noopener noreferrer">VS Code</a>
+    <button class="btn-playground-top" id="openPlaygroundTopBtn">Try Playground</button>
+  </div>
+</header>
+
+<div class="subnav" id="subnavBar"></div>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebarNav" aria-label="Tutorial Navigation"></aside>
+
+  <div class="main-wrap">
+    <main class="content" id="lessonContainer"></main>
+    <footer class="site-footer">
+      <span>Engo &copy; 2026 &middot; MIT License &middot; <a href="https://www.sabtainali.me/engo" target="_blank" rel="noopener noreferrer">Docs</a></span>
+      <span><a href="https://www.sabtainali.me" target="_blank" rel="noopener noreferrer">A Sabtain Ali production</a></span>
+    </footer>
+  </div>
+</div>
+
+<div class="modal-overlay" id="tryitModal" role="dialog" aria-modal="true" aria-label="Engo Try it Yourself Playground">
+  <div class="tryit-modal">
+    <div class="tryit-header">
+      <div class="tryit-header-left">
+        <span class="tryit-title">Engo — Try it Yourself</span>
+        <button class="btn-run-code" id="runTryitBtn">Run &#10095;</button>
+        <button class="btn-try-sec" id="resetTryitBtn">Reset</button>
+        <button class="btn-try-sec" id="clearVfsBtn">Reset Virtual Files</button>
+      </div>
+      <button class="btn-try-sec" id="closeTryitBtn">&#10005; Close</button>
+    </div>
+    <div class="tryit-body">
+      <div class="tryit-pane">
+        <div class="pane-bar">
+          <span>main.eng</span>
+          <span>Use <code>call fn with a and b.</code> syntax</span>
+        </div>
+        <textarea class="tryit-editor" id="tryitEditor" spellcheck="false"></textarea>
+        <div class="tryit-io-bar">
+          <div class="io-field">
+            <label for="tryitStdin">Stdin lines (separate with | for ask / sys.read_line)</label>
+            <input type="text" id="tryitStdin" value="Sabtain|25" placeholder="e.g. Alice|42">
+          </div>
+          <div class="io-field">
+            <label for="tryitArgs">CLI Args (space-separated for sys.args)</label>
+            <input type="text" id="tryitArgs" value="alpha beta" placeholder="e.g. --port 8080">
+          </div>
+        </div>
+      </div>
+      <div class="tryit-pane">
+        <div class="pane-bar">
+          <span>Output</span>
+          <span id="tryitStatus">Ready</span>
+        </div>
+        <div class="tryit-output" id="tryitOutput">Click "Run ❯" to execute your Engo program.</div>
+        <div class="vfs-panel" id="vfsPanel"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "engo_tutorial_progress";
+  const DEFAULT_VFS = {
+    "notes.txt": "Hello from Engo!\nSecond line of notes.",
+    "data.txt": "apple,banana,cherry",
+    "helpers.eng": "define greet with name.\n  give back \"Welcome, \" plus name plus \"!\".\nend define.\n\ndefine square with n.\n  give back n times n.\nend define.\n"
+  };
+
+  let virtualFS = Object.assign({}, DEFAULT_VFS);
+  let completedLessons = loadProgress();
+  let currentLessonId = "home";
+  let lastTryitOriginalCode = "";
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") return parsed;
+      }
+    } catch (e) {}
+    return {};
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(completedLessons));
+    } catch (e) {}
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function highlightEngo(code) {
+    const lines = code.split("\n");
+    const kwRegex = /\b(create variable|make dynamic field|is not equal to|is greater than|is less than|is at least|is at most|otherwise check if|in case that|divided by|give back|repeat while|repeat until|end repeat|end check|end each|end define|end try|stop here|on error|check if|for each|is now|set to|otherwise|define|called|named|please|show|ask|call|with|and|or|not|plus|minus|times|modulo|equals|in|try|as|raise|use|true|false|nothing)\b/gi;
+    const biRegex = /\b(length|push|pop|remove|slice|contains|keys|values|has_key|get|delete|range|type_of|to_text|to_number|read_file|write_file|append_file|file_exists|math\.[a-z_]+|text\.[a-z_]+|time\.[a-z_]+|sys\.[a-z_]+)\b/g;
+
+    return lines.map(function (line) {
+      let commentPart = "";
+      let codePart = line;
+      let inStr = false;
+      for (let i = 0; i < line.length; i++) {
+        if (line[i] === "\\" && inStr) { i++; continue; }
+        if (line[i] === "\"") { inStr = !inStr; continue; }
+        if (line[i] === "#" && !inStr) {
+          codePart = line.slice(0, i);
+          commentPart = line.slice(i);
+          break;
+        }
+      }
+      const tokens = [];
+      let buf = "";
+      let j = 0;
+      while (j < codePart.length) {
+        if (codePart[j] === "\"") {
+          if (buf) { tokens.push({ t: "code", v: buf }); buf = ""; }
+          let end = j + 1;
+          while (end < codePart.length) {
+            if (codePart[end] === "\\") { end += 2; continue; }
+            if (codePart[end] === "\"") { end++; break; }
+            end++;
+          }
+          tokens.push({ t: "str", v: codePart.slice(j, end) });
+          j = end;
+        } else {
+          buf += codePart[j];
+          j++;
+        }
+      }
+      if (buf) tokens.push({ t: "code", v: buf });
+
+      const rendered = tokens.map(function (tok) {
+        if (tok.t === "str") return "<span class=\"str\">" + escapeHtml(tok.v) + "</span>";
+        let s = escapeHtml(tok.v);
+        s = s.replace(biRegex, "<span class=\"bi\">$1</span>");
+        s = s.replace(kwRegex, "<span class=\"kw\">$1</span>");
+        s = s.replace(/\b(\d+(?:\.\d+)?)\b/g, "<span class=\"num\">$1</span>");
+        return s;
+      }).join("");
+
+      return rendered + (commentPart ? "<span class=\"cm\">" + escapeHtml(commentPart) + "</span>" : "");
+    }).join("\n");
+  }
+
+  function formatEngoVal(v, nested) {
+    if (v === null || v === undefined) return "nothing";
+    if (typeof v === "boolean") return v ? "true" : "false";
+    if (typeof v === "number") return String(v);
+    if (typeof v === "string") return nested ? "\"" + v.replace(/\\/g, "\\\\").replace(/"/g, "\\\"") + "\"" : v;
+    if (Array.isArray(v)) {
+      return "[" + v.map(function (x) { return formatEngoVal(x, true); }).join(", ") + "]";
+    }
+    if (v && v.__engoMap) {
+      const ks = Object.keys(v.entries).sort();
+      return "{" + ks.map(function (k) {
+        const entry = v.entries[k];
+        return formatEngoVal(entry.key, true) + ": " + formatEngoVal(entry.val, true);
+      }).join(", ") + "}";
+    }
+    return String(v);
+  }
+
+  function isTruthy(v) {
+    if (v === null || v === undefined || v === false || v === 0 || v === "") return false;
+    if (Array.isArray(v)) return v.length > 0;
+    if (v && v.__engoMap) return Object.keys(v.entries).length > 0;
+    return true;
+  }
+
+  function deepEqual(a, b) {
+    if (a === b) return true;
+    if (typeof a === "number" && typeof b === "number") return a === b;
+    if (Array.isArray(a) && Array.isArray(b)) {
+      if (a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) if (!deepEqual(a[i], b[i])) return false;
+      return true;
+    }
+    if (a && a.__engoMap && b && b.__engoMap) {
+      const ka = Object.keys(a.entries).sort();
+      const kb = Object.keys(b.entries).sort();
+      if (ka.length !== kb.length) return false;
+      for (let i = 0; i < ka.length; i++) {
+        if (ka[i] !== kb[i]) return false;
+        if (!deepEqual(a.entries[ka[i]].val, b.entries[kb[i]].val)) return false;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function mapKeyId(k) {
+    if (typeof k === "string") return "s:" + k;
+    if (typeof k === "number" && Number.isInteger(k)) return "n:" + k;
+    if (typeof k === "boolean") return "b:" + k;
+    throw new Error("runtime error: map keys must be text, whole number, or boolean");
+  }
+
+  function makeEngoMap(pairs) {
+    const m = { __engoMap: true, entries: {} };
+    if (pairs) {
+      for (let i = 0; i < pairs.length; i++) {
+        const id = mapKeyId(pairs[i][0]);
+        m.entries[id] = { key: pairs[i][0], val: pairs[i][1] };
+      }
+    }
+    return m;
+  }
+
+  function tokenizeEngo(src) {
+    const tokens = [];
+    let i = 0;
+    let line = 1;
+    while (i < src.length) {
+      const ch = src[i];
+      if (ch === " " || ch === "\t" || ch === "\r") { i++; continue; }
+      if (ch === "\n") { line++; i++; continue; }
+      if (ch === "#") {
+        while (i < src.length && src[i] !== "\n") i++;
+        continue;
+      }
+      if (ch === "\"") {
+        let s = "";
+        i++;
+        let closed = false;
+        while (i < src.length) {
+          if (src[i] === "\\") {
+            i++;
+            if (i >= src.length) break;
+            const esc = src[i];
+            if (esc === "n") s += "\n";
+            else if (esc === "t") s += "\t";
+            else if (esc === "r") s += "\r";
+            else if (esc === "\"") s += "\"";
+            else if (esc === "\\") s += "\\";
+            else s += esc;
+            i++;
+          } else if (src[i] === "\"") {
+            closed = true;
+            i++;
+            break;
+          } else {
+            if (src[i] === "\n") line++;
+            s += src[i];
+            i++;
+          }
+        }
+        if (!closed) throw new Error("line " + line + ": unterminated text literal");
+        tokens.push({ type: "STR", val: s, line: line });
+        continue;
+      }
+      if (ch === ".") {
+        const next = i + 1 < src.length ? src[i + 1] : "";
+        if (next === "" || next === " " || next === "\t" || next === "\r" || next === "\n" || next === "#") {
+          tokens.push({ type: "DOT", val: ".", line: line });
+          i++;
+          continue;
+        }
+        tokens.push({ type: "MEMBER_DOT", val: ".", line: line });
+        i++;
+        continue;
+      }
+      if (/[0-9]/.test(ch)) {
+        let num = "";
+        let hasDot = false;
+        while (i < src.length && /[0-9]/.test(src[i])) { num += src[i]; i++; }
+        if (i + 1 < src.length && src[i] === "." && /[0-9]/.test(src[i + 1])) {
+          hasDot = true;
+          num += ".";
+          i++;
+          while (i < src.length && /[0-9]/.test(src[i])) { num += src[i]; i++; }
+        }
+        tokens.push({ type: "NUM", val: Number(num), isFloat: hasDot, line: line });
+        continue;
+      }
+      const two = src.slice(i, i + 2);
+      if (two === "==" || two === "!=" || two === ">=" || two === "<=") {
+        tokens.push({ type: "SYM", val: two, line: line });
+        i += 2;
+        continue;
+      }
+      if ("+-*/%><()[],:{}".indexOf(ch) !== -1) {
+        tokens.push({ type: "SYM", val: ch, line: line });
+        i++;
+        continue;
+      }
+      if (/[a-zA-Z_]/.test(ch)) {
+        let id = "";
+        while (i < src.length && /[a-zA-Z0-9_]/.test(src[i])) { id += src[i]; i++; }
+        tokens.push({ type: "WORD", val: id, lower: id.toLowerCase(), line: line });
+        continue;
+      }
+      throw new Error("line " + line + ": unexpected character '" + ch + "'");
+    }
+    tokens.push({ type: "EOF", val: "", line: line });
+    return tokens;
+  }
+
+  function parseEngo(tokens) {
+    let pos = 0;
+
+    function peek(offset) {
+      const idx = pos + (offset || 0);
+      return idx < tokens.length ? tokens[idx] : tokens[tokens.length - 1];
+    }
+    function next() { return tokens[pos++]; }
+    function matchWord(w) {
+      if (peek().type === "WORD" && peek().lower === w) { pos++; return true; }
+      return false;
+    }
+    function matchPhrase(words) {
+      for (let k = 0; k < words.length; k++) {
+        const t = peek(k);
+        if (t.type !== "WORD" || t.lower !== words[k]) return false;
+      }
+      pos += words.length;
+      return true;
+    }
+    function peekPhrase(words) {
+      for (let k = 0; k < words.length; k++) {
+        const t = peek(k);
+        if (t.type !== "WORD" || t.lower !== words[k]) return false;
+      }
+      return true;
+    }
+    function expectDot() {
+      if (peek().type === "DOT") { pos++; return; }
+      throw new Error("line " + peek().line + ": expected '.' at end of statement, got '" + peek().val + "'");
+    }
+
+    function parseBlock(stopCheckers) {
+      const stmts = [];
+      while (peek().type !== "EOF") {
+        let stopped = false;
+        for (let k = 0; k < stopCheckers.length; k++) {
+          if (stopCheckers[k]()) { stopped = true; break; }
+        }
+        if (stopped) break;
+        stmts.push(parseStatement());
+      }
+      return stmts;
+    }
+
+    function isEndBlock(word) {
+      return function () {
+        if (peekPhrase(["end", word])) return true;
+        if (word !== "try_body" && peekPhrase(["stop", "here"])) return true;
+        return false;
+      };
+    }
+
+    function consumeEndBlock(word) {
+      if (matchPhrase(["end", word])) { expectDot(); return; }
+      if (matchPhrase(["stop", "here"])) { expectDot(); return; }
+      throw new Error("line " + peek().line + ": expected 'end " + word + ".'");
+    }
+
+    function parseStatement() {
+      if (peek().type === "WORD" && peek().lower === "please") pos++;
+
+      if (matchPhrase(["create", "variable"]) || matchPhrase(["make", "dynamic", "field"])) {
+        if (peek().type === "WORD" && (peek().lower === "named" || peek().lower === "called")) pos++;
+        const nameTok = next();
+        if (nameTok.type !== "WORD") throw new Error("line " + nameTok.line + ": expected variable name");
+        let init = null;
+        if (matchPhrase(["set", "to"]) || matchPhrase(["is", "now"])) {
+          init = parseExpr();
+        }
+        expectDot();
+        return { kind: "decl", name: nameTok.val, init: init, line: nameTok.line };
+      }
+
+      if (matchWord("show")) {
+        const expr = parseExpr();
+        expectDot();
+        return { kind: "show", expr: expr };
+      }
+
+      if (matchWord("use")) {
+        const pathTok = next();
+        if (pathTok.type !== "STR") throw new Error("line " + pathTok.line + ": expected module string after 'use'");
+        let alias = null;
+        if (matchWord("as")) {
+          const aTok = next();
+          if (aTok.type !== "WORD") throw new Error("line " + aTok.line + ": expected alias name after 'as'");
+          alias = aTok.val;
+        }
+        expectDot();
+        return { kind: "use", path: pathTok.val, alias: alias, line: pathTok.line };
+      }
+
+      if (matchPhrase(["check", "if"]) || matchPhrase(["in", "case", "that"])) {
+        const branches = [];
+        const cond = parseExpr();
+        expectDot();
+        const body = parseBlock([
+          function () { return peekPhrase(["otherwise", "check", "if"]); },
+          function () { return peek().type === "WORD" && peek().lower === "otherwise"; },
+          isEndBlock("check")
+        ]);
+        branches.push({ cond: cond, body: body });
+        while (matchPhrase(["otherwise", "check", "if"])) {
+          const c2 = parseExpr();
+          expectDot();
+          const b2 = parseBlock([
+            function () { return peekPhrase(["otherwise", "check", "if"]); },
+            function () { return peek().type === "WORD" && peek().lower === "otherwise"; },
+            isEndBlock("check")
+          ]);
+          branches.push({ cond: c2, body: b2 });
+        }
+        let elseBody = null;
+        if (matchWord("otherwise")) {
+          expectDot();
+          elseBody = parseBlock([isEndBlock("check")]);
+        }
+        consumeEndBlock("check");
+        return { kind: "if", branches: branches, elseBody: elseBody };
+      }
+
+      if (matchPhrase(["repeat", "while"])) {
+        const cond = parseExpr();
+        expectDot();
+        const body = parseBlock([isEndBlock("repeat")]);
+        consumeEndBlock("repeat");
+        return { kind: "while", cond: cond, until: false, body: body };
+      }
+
+      if (matchPhrase(["repeat", "until"])) {
+        const cond = parseExpr();
+        expectDot();
+        const body = parseBlock([isEndBlock("repeat")]);
+        consumeEndBlock("repeat");
+        return { kind: "while", cond: cond, until: true, body: body };
+      }
+
+      if (matchPhrase(["for", "each"])) {
+        const varTok = next();
+        if (varTok.type !== "WORD") throw new Error("line " + varTok.line + ": expected loop variable name");
+        if (!matchWord("in")) throw new Error("line " + peek().line + ": expected 'in' in for each loop");
+        const col = parseExpr();
+        expectDot();
+        const body = parseBlock([isEndBlock("each")]);
+        consumeEndBlock("each");
+        return { kind: "foreach", varName: varTok.val, col: col, body: body };
+      }
+
+      if (matchWord("define")) {
+        const fnTok = next();
+        if (fnTok.type !== "WORD") throw new Error("line " + fnTok.line + ": expected function name");
+        const params = [];
+        if (matchWord("with")) {
+          const p0 = next();
+          if (p0.type !== "WORD") throw new Error("line " + p0.line + ": expected parameter name");
+          params.push(p0.val);
+          while (matchWord("and")) {
+            const pk = next();
+            if (pk.type !== "WORD") throw new Error("line " + pk.line + ": expected parameter name after 'and'");
+            params.push(pk.val);
+          }
+        }
+        expectDot();
+        const body = parseBlock([isEndBlock("define")]);
+        consumeEndBlock("define");
+        return { kind: "define", name: fnTok.val, params: params, body: body };
+      }
+
+      if (matchPhrase(["give", "back"])) {
+        let val = null;
+        if (peek().type !== "DOT") val = parseExpr();
+        expectDot();
+        return { kind: "return", val: val };
+      }
+
+      if (matchWord("try")) {
+        expectDot();
+        const tryBody = parseBlock([
+          function () { return peekPhrase(["on", "error"]); }
+        ]);
+        if (!matchPhrase(["on", "error"])) throw new Error("line " + peek().line + ": expected 'on error'");
+        let errName = null;
+        if (matchWord("as")) {
+          const eTok = next();
+          if (eTok.type !== "WORD") throw new Error("line " + eTok.line + ": expected error variable name");
+          errName = eTok.val;
+        }
+        expectDot();
+        const catchBody = parseBlock([isEndBlock("try")]);
+        consumeEndBlock("try");
+        return { kind: "try", tryBody: tryBody, errName: errName, catchBody: catchBody };
+      }
+
+      if (matchWord("raise")) {
+        const expr = parseExpr();
+        expectDot();
+        return { kind: "raise", expr: expr };
+      }
+
+      if (peek().type === "WORD" && peek().lower === "call") {
+        const callExpr = parseCallExpr();
+        expectDot();
+        return { kind: "exprStmt", expr: callExpr };
+      }
+
+      if (peek().type === "WORD") {
+        const save = pos;
+        const target = parseTarget();
+        if (matchPhrase(["is", "now"]) || matchPhrase(["set", "to"])) {
+          const val = parseExpr();
+          expectDot();
+          return { kind: "assign", target: target, val: val };
+        }
+        pos = save;
+      }
+
+      const expr = parseExpr();
+      expectDot();
+      return { kind: "exprStmt", expr: expr };
+    }
+
+    function parseTarget() {
+      const id = next();
+      let node = { kind: "ident", name: id.val, line: id.line };
+      while (peek().type === "SYM" && peek().val === "[") {
+        pos++;
+        const idx = parseExpr();
+        if (!(peek().type === "SYM" && peek().val === "]")) throw new Error("line " + peek().line + ": expected ']'");
+        pos++;
+        node = { kind: "index", obj: node, idx: idx, line: id.line };
+      }
+      return node;
+    }
+
+    function parseCallExpr() {
+      const cTok = next();
+      const first = next();
+      if (first.type !== "WORD") throw new Error("line " + first.line + ": expected function name after 'call'");
+      let mod = null;
+      let fn = first.val;
+      if (peek().type === "MEMBER_DOT") {
+        pos++;
+        const second = next();
+        if (second.type !== "WORD") throw new Error("line " + second.line + ": expected function name after '.'");
+        mod = fn;
+        fn = second.val;
+      }
+      const args = [];
+      if (matchWord("with")) {
+        args.push(parseCallArg());
+        while (matchWord("and")) {
+          args.push(parseCallArg());
+        }
+      }
+      return { kind: "call", mod: mod, fn: fn, args: args, line: cTok.line };
+    }
+
+    function parseCallArg() {
+      return parseComparison();
+    }
+
+    function parseExpr() { return parseOr(); }
+
+    function parseOr() {
+      let left = parseAnd();
+      while (matchWord("or")) {
+        left = { kind: "bin", op: "or", left: left, right: parseAnd() };
+      }
+      return left;
+    }
+
+    function parseAnd() {
+      let left = parseNot();
+      while (matchWord("and")) {
+        left = { kind: "bin", op: "and", left: left, right: parseNot() };
+      }
+      return left;
+    }
+
+    function parseNot() {
+      if (matchWord("not")) {
+        return { kind: "unary", op: "not", expr: parseNot() };
+      }
+      return parseComparison();
+    }
+
+    function parseComparison() {
+      let left = parseAdd();
+      while (true) {
+        let op = null;
+        if (matchWord("equals") || (peek().type === "SYM" && peek().val === "==" && ++pos)) op = "==";
+        else if (matchPhrase(["is", "not", "equal", "to"]) || (peek().type === "SYM" && peek().val === "!=" && ++pos)) op = "!=";
+        else if (matchPhrase(["is", "greater", "than"]) || (peek().type === "SYM" && peek().val === ">" && ++pos)) op = ">";
+        else if (matchPhrase(["is", "less", "than"]) || (peek().type === "SYM" && peek().val === "<" && ++pos)) op = "<";
+        else if (matchPhrase(["is", "at", "least"]) || (peek().type === "SYM" && peek().val === ">=" && ++pos)) op = ">=";
+        else if (matchPhrase(["is", "at", "most"]) || (peek().type === "SYM" && peek().val === "<=" && ++pos)) op = "<=";
+        if (!op) break;
+        left = { kind: "bin", op: op, left: left, right: parseAdd() };
+      }
+      return left;
+    }
+
+    function parseAdd() {
+      let left = parseMul();
+      while (true) {
+        let op = null;
+        if (matchWord("plus") || (peek().type === "SYM" && peek().val === "+" && ++pos)) op = "+";
+        else if (matchWord("minus") || (peek().type === "SYM" && peek().val === "-" && ++pos)) op = "-";
+        if (!op) break;
+        left = { kind: "bin", op: op, left: left, right: parseMul() };
+      }
+      return left;
+    }
+
+    function parseMul() {
+      let left = parseUnary();
+      while (true) {
+        let op = null;
+        if (matchWord("times") || (peek().type === "SYM" && peek().val === "*" && ++pos)) op = "*";
+        else if (matchPhrase(["divided", "by"]) || (peek().type === "SYM" && peek().val === "/" && ++pos)) op = "/";
+        else if (matchWord("modulo") || (peek().type === "SYM" && peek().val === "%" && ++pos)) op = "%";
+        if (!op) break;
+        left = { kind: "bin", op: op, left: left, right: parseUnary() };
+      }
+      return left;
+    }
+
+    function parseUnary() {
+      if (peek().type === "SYM" && peek().val === "-") {
+        pos++;
+        return { kind: "unary", op: "-", expr: parseUnary() };
+      }
+      if (matchWord("not")) {
+        return { kind: "unary", op: "not", expr: parseUnary() };
+      }
+      return parsePostfix();
+    }
+
+    function parsePostfix() {
+      let node = parsePrimary();
+      while (peek().type === "SYM" && peek().val === "[") {
+        pos++;
+        const idx = parseExpr();
+        if (!(peek().type === "SYM" && peek().val === "]")) throw new Error("line " + peek().line + ": expected ']'");
+        pos++;
+        node = { kind: "index", obj: node, idx: idx };
+      }
+      return node;
+    }
+
+    function parsePrimary() {
+      const t = peek();
+      if (t.type === "NUM") { pos++; return { kind: "lit", val: t.val }; }
+      if (t.type === "STR") { pos++; return { kind: "lit", val: t.val }; }
+      if (t.type === "WORD" && t.lower === "true") { pos++; return { kind: "lit", val: true }; }
+      if (t.type === "WORD" && t.lower === "false") { pos++; return { kind: "lit", val: false }; }
+      if (t.type === "WORD" && t.lower === "nothing") { pos++; return { kind: "lit", val: null }; }
+      if (t.type === "WORD" && t.lower === "call") return parseCallExpr();
+      if (t.type === "WORD" && t.lower === "ask") {
+        pos++;
+        return { kind: "ask", prompt: parseComparison() };
+      }
+      if (t.type === "SYM" && t.val === "(") {
+        pos++;
+        const e = parseExpr();
+        if (!(peek().type === "SYM" && peek().val === ")")) throw new Error("line " + peek().line + ": expected ')'");
+        pos++;
+        return e;
+      }
+      if (t.type === "SYM" && t.val === "[") {
+        pos++;
+        const items = [];
+        if (!(peek().type === "SYM" && peek().val === "]")) {
+          items.push(parseExpr());
+          while (peek().type === "SYM" && peek().val === ",") {
+            pos++;
+            if (peek().type === "SYM" && peek().val === "]") break;
+            items.push(parseExpr());
+          }
+        }
+        if (!(peek().type === "SYM" && peek().val === "]")) throw new Error("line " + peek().line + ": expected ']'");
+        pos++;
+        return { kind: "list", items: items };
+      }
+      if (t.type === "SYM" && t.val === "{") {
+        pos++;
+        const pairs = [];
+        if (!(peek().type === "SYM" && peek().val === "}")) {
+          while (true) {
+            const k = parseExpr();
+            if (!(peek().type === "SYM" && peek().val === ":")) throw new Error("line " + peek().line + ": expected ':' in map literal");
+            pos++;
+            const v = parseExpr();
+            pairs.push([k, v]);
+            if (peek().type === "SYM" && peek().val === ",") {
+              pos++;
+              if (peek().type === "SYM" && peek().val === "}") break;
+            } else break;
+          }
+        }
+        if (!(peek().type === "SYM" && peek().val === "}")) throw new Error("line " + peek().line + ": expected '}'");
+        pos++;
+        return { kind: "map", pairs: pairs };
+      }
+      if (t.type === "WORD") {
+        pos++;
+        return { kind: "ident", name: t.val, line: t.line };
+      }
+      throw new Error("line " + t.line + ": unexpected token '" + t.val + "'");
+    }
+
+    return parseBlock([]);
+  }
+
+  function runEngo(source, opts) {
+    const options = opts || {};
+    const fs = options.vfs || virtualFS;
+    const stdinQueue = (options.stdin || []).slice();
+    const cliArgs = (options.args || []).slice();
+    const envVars = Object.assign({ ENGO_ENV: "playground", USER: "learner", LANG: "engo" }, options.env || {});
+    const maxSteps = options.maxSteps || 60000;
+    const maxText = options.maxText || 200000;
+    const maxCollection = options.maxCollection || 10000;
+    const output = [];
+    let steps = 0;
+    let exitCode = 0;
+
+    function tick() {
+      steps++;
+      if (steps > maxSteps) {
+        const e = new Error("sandbox limit exceeded: max steps (" + maxSteps + ") reached");
+        e.uncatchable = true;
+        throw e;
+      }
+    }
+
+    function checkTextLimit(s) {
+      if (s.length > maxText) {
+        const e = new Error("sandbox limit exceeded: text length exceeds max-text (" + maxText + ")");
+        e.uncatchable = true;
+        throw e;
+      }
+      return s;
+    }
+
+    const globalScope = { vars: {}, init: {}, parent: null };
+    const functions = {};
+    const importedModules = {};
+    const loadedStdlib = {};
+
+    function lookupVar(scope, name) {
+      let cur = scope;
+      while (cur) {
+        if (Object.prototype.hasOwnProperty.call(cur.vars, name)) {
+          if (!cur.init[name]) throw new Error("runtime error: variable '" + name + "' used before initialization");
+          return cur.vars[name];
+        }
+        cur = cur.parent;
+      }
+      throw new Error("runtime error: undefined variable '" + name + "'");
+    }
+
+    function assignVar(scope, name, val) {
+      let cur = scope;
+      while (cur) {
+        if (Object.prototype.hasOwnProperty.call(cur.vars, name)) {
+          cur.vars[name] = val;
+          cur.init[name] = true;
+          return;
+        }
+        cur = cur.parent;
+      }
+      throw new Error("runtime error: cannot assign to undeclared variable '" + name + "'");
+    }
+
+    const stdlib = {
+      math: {
+        abs: function (a) { return Math.abs(a[0]); },
+        floor: function (a) { return Math.floor(a[0]); },
+        ceil: function (a) { return Math.ceil(a[0]); },
+        round: function (a) { return Math.round(a[0]); },
+        round_to: function (a) { const p = Math.pow(10, a[1]); return Math.round(a[0] * p) / p; },
+        format: function (a) { return Number(a[0]).toFixed(a[1]); },
+        sqrt: function (a) { if (a[0] < 0) throw new Error("math.sqrt requires non-negative number"); return Math.sqrt(a[0]); },
+        pow: function (a) { return Math.pow(a[0], a[1]); },
+        min: function (a) { return Math.min(a[0], a[1]); },
+        max: function (a) { return Math.max(a[0], a[1]); },
+        pi: function () { return Math.PI; }
+      },
+      text: {
+        upper: function (a) { return String(a[0]).toUpperCase(); },
+        lower: function (a) { return String(a[0]).toLowerCase(); },
+        trim: function (a) { return String(a[0]).trim(); },
+        split: function (a) { return String(a[0]).split(String(a[1])); },
+        join: function (a) { return checkTextLimit(a[0].map(function (x) { return formatEngoVal(x, false); }).join(String(a[1]))); },
+        replace: function (a) { return checkTextLimit(String(a[0]).split(String(a[1])).join(String(a[2]))); },
+        starts_with: function (a) { return String(a[0]).startsWith(String(a[1])); },
+        ends_with: function (a) { return String(a[0]).endsWith(String(a[1])); },
+        index_of: function (a) { return String(a[0]).indexOf(String(a[1])); },
+        repeat: function (a) {
+          if (a[1] < 0) throw new Error("text.repeat count must be non-negative");
+          return checkTextLimit(String(a[0]).repeat(a[1]));
+        },
+        chars: function (a) { return Array.from(String(a[0])); }
+      },
+      time: {
+        now: function () { return Math.floor(Date.now() / 1000); },
+        now_ms: function () { return Date.now(); },
+        format: function (a) {
+          const d = new Date(Number(a[0]) * 1000);
+          const layout = String(a[1] || "rfc3339");
+          const pad = function (n) { return String(n).padStart(2, "0"); };
+          const yyyy = d.getUTCFullYear();
+          const mm = pad(d.getUTCMonth() + 1);
+          const dd = pad(d.getUTCDate());
+          const hh = pad(d.getUTCHours());
+          const mi = pad(d.getUTCMinutes());
+          const ss = pad(d.getUTCSeconds());
+          if (layout === "date") return yyyy + "-" + mm + "-" + dd;
+          if (layout === "datetime") return yyyy + "-" + mm + "-" + dd + " " + hh + ":" + mi + ":" + ss;
+          if (layout === "rfc3339") return yyyy + "-" + mm + "-" + dd + "T" + hh + ":" + mi + ":" + ss + "Z";
+          return layout.replace("2006", yyyy).replace("01", mm).replace("02", dd).replace("15", hh).replace("04", mi).replace("05", ss);
+        },
+        sleep: function (a) {
+          if (a[0] < 0 || a[0] > 60000) throw new Error("time.sleep expects 0 to 60000 ms");
+          return null;
+        }
+      },
+      sys: {
+        args: function () { return cliArgs.slice(); },
+        env: function (a) {
+          const k = String(a[0]);
+          return Object.prototype.hasOwnProperty.call(envVars, k) ? envVars[k] : null;
+        },
+        read_line: function () {
+          return stdinQueue.length > 0 ? stdinQueue.shift() : "";
+        },
+        exit: function (a) {
+          const code = Number(a[0]);
+          if (!Number.isInteger(code) || code < 0 || code > 255) throw new Error("sys.exit expects integer 0-255");
+          exitCode = code;
+          const e = new Error("EXIT");
+          e.isExit = true;
+          e.uncatchable = true;
+          throw e;
+        }
+      }
+    };
+
+    const coreBuiltins = {
+      length: function (a) {
+        const v = a[0];
+        if (typeof v === "string") return Array.from(v).length;
+        if (Array.isArray(v)) return v.length;
+        if (v && v.__engoMap) return Object.keys(v.entries).length;
+        throw new Error("length expects text, list, or map");
+      },
+      push: function (a) {
+        if (!Array.isArray(a[0])) throw new Error("push expects a list");
+        if (a[0].length + 1 > maxCollection) { const e = new Error("max-collection exceeded"); e.uncatchable = true; throw e; }
+        a[0].push(a[1]);
+        return a[0].length;
+      },
+      pop: function (a) {
+        if (!Array.isArray(a[0]) || a[0].length === 0) throw new Error("pop expects a non-empty list");
+        return a[0].pop();
+      },
+      remove: function (a) {
+        if (!Array.isArray(a[0])) throw new Error("remove expects a list");
+        const idx = a[1];
+        if (idx < 0 || idx >= a[0].length) throw new Error("remove index out of bounds");
+        return a[0].splice(idx, 1)[0];
+      },
+      slice: function (a) {
+        const seq = a[0];
+        if (typeof seq === "string") return Array.from(seq).slice(a[1], a[2]).join("");
+        if (Array.isArray(seq)) return seq.slice(a[1], a[2]);
+        throw new Error("slice expects text or list");
+      },
+      contains: function (a) {
+        const col = a[0];
+        if (typeof col === "string") return col.indexOf(String(a[1])) !== -1;
+        if (Array.isArray(col)) return col.some(function (x) { return deepEqual(x, a[1]); });
+        if (col && col.__engoMap) return Object.prototype.hasOwnProperty.call(col.entries, mapKeyId(a[1]));
+        throw new Error("contains expects text, list, or map");
+      },
+      keys: function (a) {
+        if (!(a[0] && a[0].__engoMap)) throw new Error("keys expects a map");
+        return Object.keys(a[0].entries).sort().map(function (k) { return a[0].entries[k].key; });
+      },
+      values: function (a) {
+        if (!(a[0] && a[0].__engoMap)) throw new Error("values expects a map");
+        return Object.keys(a[0].entries).sort().map(function (k) { return a[0].entries[k].val; });
+      },
+      has_key: function (a) {
+        if (!(a[0] && a[0].__engoMap)) throw new Error("has_key expects a map");
+        return Object.prototype.hasOwnProperty.call(a[0].entries, mapKeyId(a[1]));
+      },
+      get: function (a) {
+        if (!(a[0] && a[0].__engoMap)) throw new Error("get expects a map");
+        const id = mapKeyId(a[1]);
+        return Object.prototype.hasOwnProperty.call(a[0].entries, id) ? a[0].entries[id].val : (a.length > 2 ? a[2] : null);
+      },
+      delete: function (a) {
+        if (!(a[0] && a[0].__engoMap)) throw new Error("delete expects a map");
+        const id = mapKeyId(a[1]);
+        const existed = Object.prototype.hasOwnProperty.call(a[0].entries, id);
+        if (existed) delete a[0].entries[id];
+        return existed;
+      },
+      range: function (a) {
+        const start = a[0];
+        const end = a[1];
+        if (end - start > maxCollection) { const e = new Error("range cap exceeded"); e.uncatchable = true; throw e; }
+        const res = [];
+        for (let k = start; k < end; k++) res.push(k);
+        return res;
+      },
+      type_of: function (a) {
+        const v = a[0];
+        if (v === null || v === undefined) return "nothing";
+        if (typeof v === "boolean") return "boolean";
+        if (typeof v === "number") return "number";
+        if (typeof v === "string") return "text";
+        if (Array.isArray(v)) return "list";
+        if (v && v.__engoMap) return "map";
+        return "unknown";
+      },
+      to_text: function (a) { return formatEngoVal(a[0], false); },
+      to_number: function (a) {
+        if (typeof a[0] === "number") return a[0];
+        if (typeof a[0] === "boolean") return a[0] ? 1 : 0;
+        const n = Number(String(a[0]).trim());
+        if (Number.isNaN(n) || String(a[0]).trim() === "") throw new Error("cannot convert '" + a[0] + "' to number");
+        return n;
+      },
+      read_file: function (a) {
+        const p = String(a[0]);
+        if (!Object.prototype.hasOwnProperty.call(fs, p)) throw new Error("file not found: " + p);
+        return fs[p];
+      },
+      write_file: function (a) {
+        const p = String(a[0]);
+        fs[p] = checkTextLimit(String(a[1]));
+        return null;
+      },
+      append_file: function (a) {
+        const p = String(a[0]);
+        const cur = Object.prototype.hasOwnProperty.call(fs, p) ? fs[p] : "";
+        fs[p] = checkTextLimit(cur + String(a[1]));
+        return null;
+      },
+      file_exists: function (a) {
+        return Object.prototype.hasOwnProperty.call(fs, String(a[0]));
+      }
+    };
+
+    function execBlock(stmts, scope) {
+      for (let i = 0; i < stmts.length; i++) {
+        const r = execStmt(stmts[i], scope);
+        if (r && r.isReturn) return r;
+      }
+      return null;
+    }
+
+    function execStmt(stmt, scope) {
+      tick();
+      switch (stmt.kind) {
+        case "decl": {
+          if (stmt.init !== null) {
+            scope.vars[stmt.name] = evalExpr(stmt.init, scope);
+            scope.init[stmt.name] = true;
+          } else {
+            scope.vars[stmt.name] = null;
+            scope.init[stmt.name] = false;
+          }
+          return null;
+        }
+        case "assign": {
+          const v = evalExpr(stmt.val, scope);
+          if (stmt.target.kind === "ident") {
+            assignVar(scope, stmt.target.name, v);
+          } else if (stmt.target.kind === "index") {
+            const obj = evalExpr(stmt.target.obj, scope);
+            const idx = evalExpr(stmt.target.idx, scope);
+            if (Array.isArray(obj)) {
+              if (!Number.isInteger(idx) || idx < 0 || idx >= obj.length) throw new Error("list index out of bounds");
+              obj[idx] = v;
+            } else if (obj && obj.__engoMap) {
+              const id = mapKeyId(idx);
+              obj.entries[id] = { key: idx, val: v };
+            } else {
+              throw new Error("index assignment requires list or map");
+            }
+          }
+          return null;
+        }
+        case "show": {
+          output.push(formatEngoVal(evalExpr(stmt.expr, scope), false));
+          return null;
+        }
+        case "use": {
+          const modName = stmt.path;
+          if (stdlib[modName]) {
+            loadedStdlib[stmt.alias || modName] = stdlib[modName];
+            return null;
+          }
+          if (!Object.prototype.hasOwnProperty.call(fs, modName)) {
+            throw new Error("module not found: " + modName);
+          }
+          const modAst = parseEngo(tokenizeEngo(fs[modName]));
+          const modScope = { vars: {}, init: {}, parent: null };
+          const modFuncs = {};
+          for (let i = 0; i < modAst.length; i++) {
+            if (modAst[i].kind === "define") {
+              modFuncs[modAst[i].name] = modAst[i];
+              if (!stmt.alias) functions[modAst[i].name] = modAst[i];
+            } else {
+              execStmt(modAst[i], modScope);
+            }
+          }
+          if (stmt.alias) importedModules[stmt.alias] = modFuncs;
+          return null;
+        }
+        case "if": {
+          for (let i = 0; i < stmt.branches.length; i++) {
+            if (isTruthy(evalExpr(stmt.branches[i].cond, scope))) {
+              return execBlock(stmt.branches[i].body, scope);
+            }
+          }
+          if (stmt.elseBody) return execBlock(stmt.elseBody, scope);
+          return null;
+        }
+        case "while": {
+          while (true) {
+            tick();
+            const c = isTruthy(evalExpr(stmt.cond, scope));
+            if (stmt.until ? c : !c) break;
+            const r = execBlock(stmt.body, scope);
+            if (r && r.isReturn) return r;
+          }
+          return null;
+        }
+        case "foreach": {
+          const col = evalExpr(stmt.col, scope);
+          let items = [];
+          if (Array.isArray(col)) items = col;
+          else if (typeof col === "string") items = Array.from(col);
+          else if (col && col.__engoMap) items = Object.keys(col.entries).sort().map(function (k) { return col.entries[k].key; });
+          else throw new Error("for each expects list, text, or map");
+          for (let i = 0; i < items.length; i++) {
+            tick();
+            const loopScope = { vars: {}, init: {}, parent: scope };
+            loopScope.vars[stmt.varName] = items[i];
+            loopScope.init[stmt.varName] = true;
+            const r = execBlock(stmt.body, loopScope);
+            if (r && r.isReturn) return r;
+          }
+          return null;
+        }
+        case "define": {
+          functions[stmt.name] = stmt;
+          return null;
+        }
+        case "return": {
+          return { isReturn: true, val: stmt.val !== null ? evalExpr(stmt.val, scope) : null };
+        }
+        case "try": {
+          try {
+            return execBlock(stmt.tryBody, scope);
+          } catch (err) {
+            if (err && err.uncatchable) throw err;
+            const catchScope = { vars: {}, init: {}, parent: scope };
+            if (stmt.errName) {
+              catchScope.vars[stmt.errName] = err.message || String(err);
+              catchScope.init[stmt.errName] = true;
+            }
+            return execBlock(stmt.catchBody, catchScope);
+          }
+        }
+        case "raise": {
+          const msg = formatEngoVal(evalExpr(stmt.expr, scope), false);
+          throw new Error(msg);
+        }
+        case "exprStmt": {
+          evalExpr(stmt.expr, scope);
+          return null;
+        }
+      }
+      return null;
+    }
+
+    function evalExpr(expr, scope) {
+      tick();
+      switch (expr.kind) {
+        case "lit": return expr.val;
+        case "ident": return lookupVar(scope, expr.name);
+        case "list": return expr.items.map(function (x) { return evalExpr(x, scope); });
+        case "map": {
+          const pairs = expr.pairs.map(function (p) { return [evalExpr(p[0], scope), evalExpr(p[1], scope)]; });
+          return makeEngoMap(pairs);
+        }
+        case "ask": {
+          const p = formatEngoVal(evalExpr(expr.prompt, scope), false);
+          const ans = stdinQueue.length > 0 ? stdinQueue.shift() : "";
+          output.push(p + ans);
+          return ans;
+        }
+        case "unary": {
+          const v = evalExpr(expr.expr, scope);
+          if (expr.op === "not") return !isTruthy(v);
+          if (expr.op === "-") {
+            if (typeof v !== "number") throw new Error("unary '-' expects a number");
+            return -v;
+          }
+          return v;
+        }
+        case "bin": {
+          if (expr.op === "and") return isTruthy(evalExpr(expr.left, scope)) && isTruthy(evalExpr(expr.right, scope));
+          if (expr.op === "or") return isTruthy(evalExpr(expr.left, scope)) || isTruthy(evalExpr(expr.right, scope));
+          const l = evalExpr(expr.left, scope);
+          const r = evalExpr(expr.right, scope);
+          if (expr.op === "==") return deepEqual(l, r);
+          if (expr.op === "!=") return !deepEqual(l, r);
+          if (expr.op === ">") return l > r;
+          if (expr.op === "<") return l < r;
+          if (expr.op === ">=") return l >= r;
+          if (expr.op === "<=") return l <= r;
+          if (expr.op === "+") {
+            if (typeof l === "number" && typeof r === "number") return l + r;
+            if (typeof l === "string" && typeof r === "string") return checkTextLimit(l + r);
+            if (Array.isArray(l) && Array.isArray(r)) return l.concat(r);
+            throw new Error("'plus' requires matching numbers, text, or lists");
+          }
+          if (expr.op === "-") return l - r;
+          if (expr.op === "*") return l * r;
+          if (expr.op === "/") {
+            if (r === 0) throw new Error("division by zero");
+            return Number.isInteger(l) && Number.isInteger(r) && l % r === 0 ? l / r : l / r;
+          }
+          if (expr.op === "%") {
+            if (r === 0) throw new Error("modulo by zero");
+            return l % r;
+          }
+          return null;
+        }
+        case "index": {
+          const obj = evalExpr(expr.obj, scope);
+          const idx = evalExpr(expr.idx, scope);
+          if (Array.isArray(obj)) {
+            if (!Number.isInteger(idx) || idx < 0 || idx >= obj.length) throw new Error("list index out of bounds");
+            return obj[idx];
+          }
+          if (typeof obj === "string") {
+            const runes = Array.from(obj);
+            if (!Number.isInteger(idx) || idx < 0 || idx >= runes.length) throw new Error("text index out of bounds");
+            return runes[idx];
+          }
+          if (obj && obj.__engoMap) {
+            const id = mapKeyId(idx);
+            if (!Object.prototype.hasOwnProperty.call(obj.entries, id)) throw new Error("map key not found: " + idx);
+            return obj.entries[id].val;
+          }
+          throw new Error("cannot index into type " + typeof obj);
+        }
+        case "call": {
+          const args = expr.args.map(function (a) { return evalExpr(a, scope); });
+          if (expr.mod) {
+            const sm = loadedStdlib[expr.mod] || stdlib[expr.mod];
+            if (sm && sm[expr.fn]) return sm[expr.fn](args);
+            if (importedModules[expr.mod] && importedModules[expr.mod][expr.fn]) {
+              return invokeUserFn(importedModules[expr.mod][expr.fn], args);
+            }
+            throw new Error("unknown module function: " + expr.mod + "." + expr.fn);
+          }
+          if (coreBuiltins[expr.fn]) return coreBuiltins[expr.fn](args);
+          if (functions[expr.fn]) return invokeUserFn(functions[expr.fn], args);
+          throw new Error("unknown function: " + expr.fn);
+        }
+      }
+      return null;
+    }
+
+    function invokeUserFn(fnDef, args) {
+      if (args.length !== fnDef.params.length) {
+        throw new Error("function '" + fnDef.name + "' expects " + fnDef.params.length + " argument(s), got " + args.length);
+      }
+      const fnScope = { vars: {}, init: {}, parent: globalScope };
+      for (let i = 0; i < fnDef.params.length; i++) {
+        fnScope.vars[fnDef.params[i]] = args[i];
+        fnScope.init[fnDef.params[i]] = true;
+      }
+      const res = execBlock(fnDef.body, fnScope);
+      return res && res.isReturn ? res.val : null;
+    }
+
+    try {
+      const ast = parseEngo(tokenizeEngo(source));
+      execBlock(ast, globalScope);
+      return { ok: true, output: output.join("\n"), exitCode: exitCode };
+    } catch (err) {
+      if (err && err.isExit) {
+        return { ok: true, output: output.join("\n") + (output.length ? "\n" : "") + "[Process exited with code " + exitCode + "]", exitCode: exitCode };
+      }
+      return { ok: false, error: err.message || String(err), output: output.join("\n"), exitCode: 1 };
+    }
+  }
+
+  const LESSONS = [
+    {
+      id: "home",
+      section: "Engo Tutorial",
+      subnav: "HOME",
+      title: "Engo Tutorial",
+      sidebarLabel: "Engo HOME",
+      isHome: true
+    },
+    {
+      id: "intro",
+      section: "Engo Tutorial",
+      subnav: "HOME",
+      title: "Engo Introduction",
+      sidebarLabel: "Engo Intro",
+      body: `
+        <h2 class="section-heading">What is Engo?</h2>
+        <p><strong>Engo</strong> is a dynamically typed, natural-English programming language compiled to bytecode and executed on a fast stack-based virtual machine written in Go. Created by Sabtain Ali and released open-source under the MIT License, Engo is built for readable scripting, education, and safely sandboxed execution of untrusted code.</p>
+        <h2 class="section-heading">What Can Engo Do?</h2>
+        <ul>
+          <li>Write clear, English-like scripts with minimal punctuation and zero hidden magic.</li>
+          <li>Run untrusted user scripts safely using strict step limits, timeouts, text caps, collection caps, and file jails.</li>
+          <li>Automate text, math, time, and file workflows using 49 built-in standard library functions.</li>
+          <li>Bundle any <code class="inline">.eng</code> program into a single standalone native executable via <code class="inline">engo build</code>.</li>
+        </ul>
+        <h2 class="section-heading">Honest Scope — What Engo Is Not</h2>
+        <div class="note-box"><strong>Good to know:</strong> Engo intentionally omits classes/OOP, networking/HTTP, threads/async, and C FFI so the language stays small, predictable, and easy to audit.</div>
+      `,
+      examples: [
+        {
+          title: "Your First Engo Program",
+          code: "show \"Hello, World!\".\nshow \"Welcome to Engo\"."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Write an Engo statement that displays the exact text: Hello, Engo!",
+        starter: "show \"...\".",
+        expectedOutput: "Hello, Engo!",
+        hint: "Use the show keyword followed by text in double quotes and end the statement with a period (.).",
+        solution: "show \"Hello, Engo!\"."
+      }
+    },
+    {
+      id: "get-started",
+      section: "Engo Tutorial",
+      subnav: "HOME",
+      title: "Engo Get Started",
+      sidebarLabel: "Engo Get Started",
+      body: `
+        <h2 class="section-heading">Installing Engo</h2>
+        <p>Download a pre-built binary for Windows, macOS, or Linux from <a href="https://github.com/sabtain05/engo/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>, or build from source using Go 1.27+.</p>
+        <div class="data-table-wrap"><table class="w3-table">
+          <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">engo version</code></td><td>Verify installation and print the installed Engo version</td></tr>
+            <tr><td><code class="inline">engo run hello.eng</code></td><td>Compile and run an Engo source file</td></tr>
+            <tr><td><code class="inline">engo repl</code></td><td>Launch the interactive Engo REPL</td></tr>
+            <tr><td><code class="inline">engo check hello.eng</code></td><td>Syntax and compile check without running</td></tr>
+          </tbody>
+        </table></div>
+        <div class="tip-box"><strong>VS Code Extension:</strong> Install <strong>Engo Language</strong> (<code class="inline">sa-developers.engo-language</code>) from the VS Code Marketplace for syntax highlighting, snippets, and formatting.</div>
+      `,
+      examples: [
+        {
+          title: "hello.eng",
+          code: "create variable named lang set to \"Engo\".\ncreate variable named msg set to \"is ready!\".\nshow lang plus \" \" plus msg."
+        }
+      ],
+      exercise: {
+        mode: "blank",
+        prompt: "Complete the command to run a file named app.eng from the terminal:",
+        template: "___ run app.eng",
+        blanks: ["engo"],
+        hint: "The CLI binary name is the lowercase language name.",
+        solution: "engo run app.eng"
+      }
+    },
+    {
+      id: "syntax",
+      section: "Engo Tutorial",
+      subnav: "SYNTAX",
+      title: "Engo Syntax",
+      sidebarLabel: "Engo Syntax",
+      body: `
+        <h2 class="section-heading">Statement Termination</h2>
+        <p>Every Engo statement ends with a period (<code class="inline">.</code>) followed by whitespace or the end of the file. Because a trailing space or newline is required, decimal numbers like <code class="inline">3.14</code> and module calls like <code class="inline">math.sqrt</code> work naturally without conflict.</p>
+        <h2 class="section-heading">Case Sensitivity & Noise Words</h2>
+        <ul>
+          <li><strong>Keywords are case-insensitive:</strong> <code class="inline">show</code>, <code class="inline">SHOW</code>, and <code class="inline">Show</code> all work.</li>
+          <li><strong>Identifiers are case-sensitive:</strong> <code class="inline">score</code> and <code class="inline">Score</code> are different variables.</li>
+          <li><strong>Optional politeness & clarity words:</strong> <code class="inline">please</code> is allowed at the start of any statement; <code class="inline">named</code> or <code class="inline">called</code> is optional after <code class="inline">create variable</code>.</li>
+          <li><strong>Universal block closer:</strong> <code class="inline">stop here.</code> can close any open block (<code class="inline">check</code>, <code class="inline">repeat</code>, <code class="inline">each</code>, <code class="inline">define</code>, or the <code class="inline">on error</code> half of <code class="inline">try</code>).</li>
+        </ul>
+      `,
+      examples: [
+        {
+          title: "Natural English Syntax",
+          code: "please create variable named greeting set to \"Hi there\".\nplease show greeting.\n\ncheck if true.\n  show \"Blocks can end with end check. or stop here.\".\nstop here."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Fix the missing statement terminator so this Engo code outputs: Done",
+        starter: "show \"Done\"",
+        expectedOutput: "Done",
+        hint: "Every Engo statement must end with a period (.).",
+        solution: "show \"Done\"."
+      }
+    },
+    {
+      id: "comments",
+      section: "Engo Tutorial",
+      subnav: "SYNTAX",
+      title: "Engo Comments",
+      sidebarLabel: "Engo Comments",
+      body: `
+        <p>Comments in Engo start with a hash symbol (<code class="inline">#</code>) and extend to the end of the line. Engo ignores everything after <code class="inline">#</code> outside of quoted text.</p>
+        <p>Use comments to explain complex logic or temporarily disable statements during debugging.</p>
+      `,
+      examples: [
+        {
+          title: "Single-Line & Inline Comments",
+          code: "# This line is completely ignored by Engo\ncreate variable named speed set to 120. # inline comment\nshow speed."
+        }
+      ],
+      exercise: {
+        mode: "blank",
+        prompt: "Add the comment symbol so the first line is ignored by Engo:",
+        template: "___ Print the app name\nshow \"Engo\".",
+        blanks: ["#"],
+        hint: "Engo uses the same comment character as Python.",
+        solution: "# Print the app name"
+      }
+    },
+    {
+      id: "output",
+      section: "Engo Tutorial",
+      subnav: "SYNTAX",
+      title: "Engo Output",
+      sidebarLabel: "Engo Output",
+      body: `
+        <p>The <code class="inline">show</code> statement prints any Engo value followed by a newline. You can display text, numbers, booleans, lists, maps, or <code class="inline">nothing</code>.</p>
+        <p>When printing maps, Engo always outputs keys in deterministic sorted order.</p>
+      `,
+      examples: [
+        {
+          title: "Showing Different Values",
+          code: "show \"Engo\".\nshow 42.\nshow 3.14.\nshow [1, 2, 3].\nshow {\"b\": 2, \"a\": 1}."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Use show to output the result of 10 plus 15.",
+        starter: "",
+        expectedOutput: "25",
+        hint: "Write: show 10 plus 15.",
+        solution: "show 10 plus 15."
+      }
+    },
+    {
+      id: "input",
+      section: "Engo Tutorial",
+      subnav: "SYNTAX",
+      title: "Engo User Input",
+      sidebarLabel: "Engo User Input",
+      body: `
+        <p>Engo provides the <code class="inline">ask</code> expression to prompt the user and read a line of text from standard input. It prints the prompt without a trailing newline and returns the entered text.</p>
+        <p>For headless or piped input without printing a prompt, Engo also provides <code class="inline">call sys.read_line.</code> (covered in the <code class="inline">sys</code> module).</p>
+      `,
+      examples: [
+        {
+          title: "Interactive Prompt with ask",
+          code: "create variable named name set to ask \"Your name: \".\nshow \"Hello, \" plus name plus \"!\"."
+        }
+      ],
+      exercise: {
+        mode: "blank",
+        prompt: "Fill in the keyword to ask the user for their city:",
+        template: "create variable named city set to ___ \"Enter city: \".\nshow city.",
+        blanks: ["ask"],
+        hint: "Use the built-in input expression keyword.",
+        solution: "ask"
+      }
+    },
+    {
+      id: "variables",
+      section: "Engo Tutorial",
+      subnav: "VARIABLES",
+      title: "Engo Variables",
+      sidebarLabel: "Engo Variables",
+      body: `
+        <h2 class="section-heading">Creating & Updating Variables</h2>
+        <p>Declare a variable with <code class="inline">create variable named x set to value.</code> (you may also use <code class="inline">called</code> instead of <code class="inline">named</code>, or omit it). Reassign an existing variable using <code class="inline">x is now value.</code> (or <code class="inline">x set to value.</code>).</p>
+        <div class="note-box"><strong>Strict Initialization Rule:</strong> You can declare a variable without a value (<code class="inline">create variable named total.</code>), but reading an uninitialized variable raises a runtime error until you assign a value to it.</div>
+        <h2 class="section-heading">Identifier Rules</h2>
+        <p>Variable names match <code class="inline">[a-zA-Z_][a-zA-Z0-9_]*</code> and are case-sensitive. Because Engo is dynamically typed, a variable can hold a number first and text later.</p>
+      `,
+      examples: [
+        {
+          title: "Declare and Reassign",
+          code: "create variable named count set to 1.\nshow count.\ncount is now count plus 9.\nshow count.\n\ncreate variable called label.\nlabel is now \"Ready\".\nshow label."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Create a variable named price set to 50, then update it using 'is now' to 75, and show price.",
+        starter: "create variable named price set to 50.\n",
+        expectedOutput: "75",
+        hint: "Use: price is now 75. followed by show price.",
+        solution: "create variable named price set to 50.\nprice is now 75.\nshow price."
+      }
+    },
+    {
+      id: "data-types",
+      section: "Engo Tutorial",
+      subnav: "DATA TYPES",
+      title: "Engo Data Types",
+      sidebarLabel: "Engo Data Types",
+      body: `
+        <p>Engo has exactly <strong>7 runtime value types</strong>. Inspect any value's type using <code class="inline">call type_of with value.</code>.</p>
+        <div class="data-table-wrap"><table class="w3-table">
+          <thead><tr><th>Type</th><th>Examples</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><strong>number (whole)</strong></td><td><code class="inline">42</code>, <code class="inline">-7</code></td><td>64-bit signed integer; overflow raises runtime error</td></tr>
+            <tr><td><strong>number (decimal)</strong></td><td><code class="inline">3.14</code>, <code class="inline">10.0</code></td><td>IEEE 754 64-bit floating point</td></tr>
+            <tr><td><strong>text</strong></td><td><code class="inline">"hello"</code></td><td>UTF-8 string, 0-indexed by Unicode rune</td></tr>
+            <tr><td><strong>boolean</strong></td><td><code class="inline">true</code>, <code class="inline">false</code></td><td>Logical truth values</td></tr>
+            <tr><td><strong>list</strong></td><td><code class="inline">[1, "a", true]</code></td><td>Mutable ordered sequence</td></tr>
+            <tr><td><strong>map</strong></td><td><code class="inline">{"k": 1}</code></td><td>Mutable key-value table (text, whole number, or boolean keys)</td></tr>
+            <tr><td><strong>nothing</strong></td><td><code class="inline">nothing</code></td><td>Explicit empty value (like null/None)</td></tr>
+          </tbody>
+        </table></div>
+      `,
+      examples: [
+        {
+          title: "Inspecting Types with type_of",
+          code: "show call type_of with 42.\nshow call type_of with \"Engo\".\nshow call type_of with true.\nshow call type_of with [1, 2].\nshow call type_of with {\"a\": 1}.\nshow call type_of with nothing."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Show the type of the empty value nothing using call type_of.",
+        starter: "show call ___ with ___.",
+        expectedOutput: "nothing",
+        hint: "Call type_of with nothing.",
+        solution: "show call type_of with nothing."
+      }
+    },
+    {
+      id: "numbers",
+      section: "Engo Tutorial",
+      subnav: "DATA TYPES",
+      title: "Engo Numbers",
+      sidebarLabel: "Engo Numbers",
+      body: `
+        <p>Engo supports <strong>whole numbers</strong> (64-bit signed integers) and <strong>decimal numbers</strong> (IEEE 754 float64). Mixing a whole number and a decimal in arithmetic promotes the result to a decimal.</p>
+        <ul>
+          <li>Whole number integer overflow raises a clean runtime error instead of silently wrapping.</li>
+          <li>Division or modulo by zero raises a catchable runtime error.</li>
+          <li>Numeric equality compares by value: <code class="inline">2 equals 2.0</code> evaluates to <code class="inline">true</code>.</li>
+        </ul>
+      `,
+      examples: [
+        {
+          title: "Whole & Decimal Arithmetic",
+          code: "create variable named a set to 10.\ncreate variable named b set to 3.5.\nshow a plus b.\nshow 2 equals 2.0.\nshow 17 modulo 5."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Calculate and show the remainder of 29 modulo 6.",
+        starter: "",
+        expectedOutput: "5",
+        hint: "Use: show 29 modulo 6.",
+        solution: "show 29 modulo 6."
+      }
+    },
+    {
+      id: "casting",
+      section: "Engo Tutorial",
+      subnav: "DATA TYPES",
+      title: "Engo Type Casting",
+      sidebarLabel: "Engo Casting",
+      body: `
+        <p>Engo does not implicitly concatenate numbers onto text with <code class="inline">plus</code>. Use the built-in conversion functions <code class="inline">to_text</code> and <code class="inline">to_number</code> explicitly.</p>
+        <ul>
+          <li><code class="inline">call to_text with value.</code> converts any value into its text representation.</li>
+          <li><code class="inline">call to_number with value.</code> parses numeric text (or converts booleans) into a number, raising an error on invalid input.</li>
+        </ul>
+      `,
+      examples: [
+        {
+          title: "Explicit Casting",
+          code: "create variable named score set to 95.\nshow \"Score: \" plus call to_text with score.\n\ncreate variable named raw set to \"42.5\".\ncreate variable named parsed set to call to_number with raw.\nshow parsed plus 7.5."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Convert the text \"12\" to a number, add 8 to it, and show the result.",
+        starter: "create variable named n set to call to_number with \"12\".\n",
+        expectedOutput: "20",
+        hint: "Add show n plus 8.",
+        solution: "create variable named n set to call to_number with \"12\".\nshow n plus 8."
+      }
+    },
+    {
+      id: "text",
+      section: "Engo Tutorial",
+      subnav: "DATA TYPES",
+      title: "Engo Text (Strings)",
+      sidebarLabel: "Engo Text",
+      body: `
+        <p>Text values are enclosed in double quotes (<code class="inline">"..."</code>). Supported escape sequences are <code class="inline">\\n</code>, <code class="inline">\\t</code>, <code class="inline">\\r</code>, <code class="inline">\\"</code>, and <code class="inline">\\\\</code>.</p>
+        <ul>
+          <li><strong>Rune-based indexing:</strong> <code class="inline">s[0]</code> returns the first Unicode character as text.</li>
+          <li><strong>Concatenation:</strong> Join two text values with <code class="inline">plus</code> or <code class="inline">+</code>.</li>
+          <li><strong>Safety Cap:</strong> Every concatenation and text builtin enforces <code class="inline">--max-text</code> (default 10 MiB) to prevent memory exhaustion.</li>
+        </ul>
+      `,
+      examples: [
+        {
+          title: "Indexing, Slicing & Escapes",
+          code: "create variable named word set to \"Engo\".\nshow word[0].\nshow call length with word.\nshow call slice with word and 0 and 2.\nshow \"Line 1\\nLine 2\"."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Show the length of the text \"Pakistan\" using call length.",
+        starter: "",
+        expectedOutput: "8",
+        hint: "Write: show call length with \"Pakistan\".",
+        solution: "show call length with \"Pakistan\"."
+      }
+    },
+    {
+      id: "booleans",
+      section: "Engo Tutorial",
+      subnav: "DATA TYPES",
+      title: "Engo Booleans & Truthiness",
+      sidebarLabel: "Engo Booleans",
+      body: `
+        <p>Booleans represent <code class="inline">true</code> or <code class="inline">false</code>. In conditions (<code class="inline">check if</code>, <code class="inline">repeat while</code>, <code class="inline">and</code>, <code class="inline">or</code>, <code class="inline">not</code>), Engo uses clear truthiness rules:</p>
+        <ul>
+          <li><strong>Falsy values (6 total):</strong> <code class="inline">nothing</code>, <code class="inline">false</code>, <code class="inline">0</code>, <code class="inline">0.0</code>, <code class="inline">""</code>, <code class="inline">[]</code>, and <code class="inline">{}</code>.</li>
+          <li><strong>Truthy values:</strong> Every non-zero number, non-empty text, non-empty list, non-empty map, and <code class="inline">true</code>.</li>
+          <li><strong>Deep Structural Equality:</strong> <code class="inline">[1, 2] equals [1, 2]</code> and <code class="inline">{"a": 1} equals {"a": 1}</code> are both <code class="inline">true</code>.</li>
+        </ul>
+      `,
+      examples: [
+        {
+          title: "Truthiness & Deep Equality",
+          code: "show [1, 2] equals [1, 2].\nshow not false.\ncheck if \"\".\n  show \"empty is truthy\".\notherwise.\n  show \"empty text is falsy\".\nend check."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Check whether [3, 4] equals [3, 4] and show the boolean result.",
+        starter: "",
+        expectedOutput: "true",
+        hint: "Write: show [3, 4] equals [3, 4].",
+        solution: "show [3, 4] equals [3, 4]."
+      }
+    },
+    {
+      id: "operators",
+      section: "Engo Tutorial",
+      subnav: "OPERATORS",
+      title: "Engo Operators",
+      sidebarLabel: "Engo Operators",
+      body: `
+        <p>Engo supports both natural English word operators and familiar symbolic equivalents so you can choose the style that reads clearest.</p>
+        <div class="data-table-wrap"><table class="w3-table">
+          <thead><tr><th>Category</th><th>English Form</th><th>Symbol Form</th></tr></thead>
+          <tbody>
+            <tr><td>Arithmetic</td><td><code class="inline">plus</code>, <code class="inline">minus</code>, <code class="inline">times</code>, <code class="inline">divided by</code>, <code class="inline">modulo</code></td><td><code class="inline">+</code>, <code class="inline">-</code>, <code class="inline">*</code>, <code class="inline">/</code>, <code class="inline">%</code></td></tr>
+            <tr><td>Equality</td><td><code class="inline">equals</code>, <code class="inline">is not equal to</code></td><td><code class="inline">==</code>, <code class="inline">!=</code></td></tr>
+            <tr><td>Ordering</td><td><code class="inline">is greater than</code>, <code class="inline">is less than</code>, <code class="inline">is at least</code>, <code class="inline">is at most</code></td><td><code class="inline">&gt;</code>, <code class="inline">&lt;</code>, <code class="inline">&gt;=</code>, <code class="inline">&lt;=</code></td></tr>
+            <tr><td>Logical</td><td><code class="inline">and</code>, <code class="inline">or</code>, <code class="inline">not</code></td><td>word form only</td></tr>
+            <tr><td>Unary & Index</td><td><code class="inline">-x</code>, <code class="inline">not x</code>, <code class="inline">col[i]</code></td><td><code class="inline">-</code>, <code class="inline">[]</code></td></tr>
+          </tbody>
+        </table></div>
+      `,
+      examples: [
+        {
+          title: "English and Symbol Operators",
+          code: "create variable named x set to (4 plus 6) times 2.\nshow x.\nshow x is greater than 15 and x is at most 20.\nshow x != 10."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Evaluate and show whether 12 is at least 10 and 12 is less than 20.",
+        starter: "",
+        expectedOutput: "true",
+        hint: "Write: show 12 is at least 10 and 12 is less than 20.",
+        solution: "show 12 is at least 10 and 12 is less than 20."
+      }
+    },
+    {
+      id: "lists",
+      section: "Engo Tutorial",
+      subnav: "LISTS & MAPS",
+      title: "Engo Lists",
+      sidebarLabel: "Engo Lists",
+      body: `
+        <p>Lists are mutable, 0-indexed sequences created with square brackets <code class="inline">[...]</code>. Lists can mix types, concatenate with <code class="inline">plus</code>, and mutate in place via index assignment or core builtins.</p>
+        <ul>
+          <li><strong>Index & Mutate:</strong> <code class="inline">items[0] is now "new".</code></li>
+          <li><strong>Builtins:</strong> <code class="inline">push</code>, <code class="inline">pop</code>, <code class="inline">remove</code>, <code class="inline">slice</code>, <code class="inline">contains</code>, <code class="inline">length</code>.</li>
+        </ul>
+      `,
+      examples: [
+        {
+          title: "Working with Lists",
+          code: "create variable named langs set to [\"Engo\", \"Go\"].\ncall push with langs and \"Rust\".\nlangs[1] is now \"Golang\".\nshow langs.\nshow call contains with langs and \"Engo\"."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Create a list named nums set to [10, 20], push 30 onto it, and show nums.",
+        starter: "create variable named nums set to [10, 20].\n",
+        expectedOutput: "[10, 20, 30]",
+        hint: "Use: call push with nums and 30. then show nums.",
+        solution: "create variable named nums set to [10, 20].\ncall push with nums and 30.\nshow nums."
+      }
+    },
+    {
+      id: "maps",
+      section: "Engo Tutorial",
+      subnav: "LISTS & MAPS",
+      title: "Engo Maps",
+      sidebarLabel: "Engo Maps",
+      body: `
+        <p>Maps store mutable key-value pairs inside curly braces <code class="inline">{"key": value}</code>. Keys may be <strong>text</strong>, <strong>whole numbers</strong>, or <strong>booleans</strong>.</p>
+        <ul>
+          <li>Read or write entries with <code class="inline">user["role"]</code> and <code class="inline">user["role"] is now "admin".</code>.</li>
+          <li>Core map builtins: <code class="inline">keys</code>, <code class="inline">values</code>, <code class="inline">has_key</code>, <code class="inline">get</code> (with fallback), <code class="inline">delete</code>, and <code class="inline">length</code>.</li>
+        </ul>
+      `,
+      examples: [
+        {
+          title: "Creating & Querying Maps",
+          code: "create variable named user set to {\"name\": \"Ali\", \"age\": 22}.\nuser[\"city\"] is now \"Islamabad\".\nshow call keys with user.\nshow call get with user and \"role\" and \"guest\"."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Create a map named car set to {\"brand\": \"Engo\", \"year\": 2026} and show car[\"brand\"].",
+        starter: "",
+        expectedOutput: "Engo",
+        hint: "Declare car and run show car[\"brand\"].",
+        solution: "create variable named car set to {\"brand\": \"Engo\", \"year\": 2026}.\nshow car[\"brand\"]."
+      }
+    },
+    {
+      id: "conditionals",
+      section: "Engo Tutorial",
+      subnav: "CONTROL FLOW",
+      title: "Engo If...Otherwise",
+      sidebarLabel: "Engo If...Otherwise",
+      body: `
+        <p>Engo uses <code class="inline">check if</code> (or <code class="inline">in case that</code>), optional <code class="inline">otherwise check if</code> branches, an optional <code class="inline">otherwise.</code> fallback, and closes with <code class="inline">end check.</code> (or <code class="inline">stop here.</code>).</p>
+      `,
+      examples: [
+        {
+          title: "Multi-Branch Conditionals",
+          code: "create variable named score set to 84.\ncheck if score is at least 90.\n  show \"Grade A\".\notherwise check if score is at least 80.\n  show \"Grade B\".\notherwise.\n  show \"Keep practicing\".\nend check."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Complete the condition so it prints Pass when marks is at least 50.",
+        starter: "create variable named marks set to 65.\ncheck if marks is at least 50.\n  show \"Pass\".\nend check.",
+        expectedOutput: "Pass",
+        hint: "Run or verify the check if block prints Pass.",
+        solution: "create variable named marks set to 65.\ncheck if marks is at least 50.\n  show \"Pass\".\nend check."
+      }
+    },
+    {
+      id: "loops-while",
+      section: "Engo Tutorial",
+      subnav: "CONTROL FLOW",
+      title: "Engo While & Until Loops",
+      sidebarLabel: "Engo While & Until",
+      body: `
+        <p>Engo offers two condition-driven loops, both closed by <code class="inline">end repeat.</code> (or <code class="inline">stop here.</code>):</p>
+        <ul>
+          <li><code class="inline">repeat while &lt;cond&gt;.</code> runs as long as the condition is truthy.</li>
+          <li><code class="inline">repeat until &lt;cond&gt;.</code> runs until the condition becomes truthy.</li>
+        </ul>
+      `,
+      examples: [
+        {
+          title: "repeat while & repeat until",
+          code: "create variable named i set to 1.\nrepeat while i is at most 3.\n  show i.\n  i is now i plus 1.\nend repeat.\n\ncreate variable named n set to 3.\nrepeat until n equals 0.\n  show \"Countdown: \" plus call to_text with n.\n  n is now n minus 1.\nend repeat."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Write a repeat while loop that adds 1, 2, 3, 4 into total and shows 10.",
+        starter: "create variable named i set to 1.\ncreate variable named total set to 0.\nrepeat while i is at most 4.\n  total is now total plus i.\n  i is now i plus 1.\nend repeat.\nshow total.",
+        expectedOutput: "10",
+        hint: "Ensure total accumulates i from 1 to 4 and prints 10.",
+        solution: "create variable named i set to 1.\ncreate variable named total set to 0.\nrepeat while i is at most 4.\n  total is now total plus i.\n  i is now i plus 1.\nend repeat.\nshow total."
+      }
+    },
+    {
+      id: "loops-foreach",
+      section: "Engo Tutorial",
+      subnav: "CONTROL FLOW",
+      title: "Engo For Each Loops",
+      sidebarLabel: "Engo For Each",
+      body: `
+        <p>Use <code class="inline">for each item in collection. ... end each.</code> to iterate cleanly over:</p>
+        <ul>
+          <li><strong>Lists:</strong> yields each element in order.</li>
+          <li><strong>Text:</strong> yields each Unicode character as a 1-character text value.</li>
+          <li><strong>Maps:</strong> yields keys in sorted order.</li>
+          <li><strong>Ranges:</strong> pair with <code class="inline">call range with start and end.</code> for numeric loops.</li>
+        </ul>
+      `,
+      examples: [
+        {
+          title: "Iterating Lists, Ranges & Maps",
+          code: "for each n in call range with 1 and 4.\n  show n times n.\nend each.\n\nfor each ch in \"Hi\".\n  show ch.\nend each."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Use for each with call range with 0 and 3 to show 0, 1, 2 on separate lines.",
+        starter: "for each n in call range with 0 and 3.\n  \nend each.",
+        expectedOutput: "0\n1\n2",
+        hint: "Inside the loop write: show n.",
+        solution: "for each n in call range with 0 and 3.\n  show n.\nend each."
+      }
+    },
+    {
+      id: "functions",
+      section: "Engo Tutorial",
+      subnav: "FUNCTIONS",
+      title: "Engo Functions",
+      sidebarLabel: "Engo Functions",
+      body: `
+        <p>Define reusable functions with <code class="inline">define name.</code> or <code class="inline">define name with a and b.</code>, return values with <code class="inline">give back expr.</code> (or empty <code class="inline">give back.</code> returning <code class="inline">nothing</code>), and close with <code class="inline">end define.</code>.</p>
+        <div class="note-box"><strong>Important Call Syntax Rule:</strong> Engo does <em>not</em> use <code class="inline">add(2, 3)</code>. Always invoke functions and builtins with <code class="inline">call add with 2 and 3.</code> or <code class="inline">call greet.</code>.</div>
+      `,
+      examples: [
+        {
+          title: "Defining & Calling Functions",
+          code: "define add with a and b.\n  give back a plus b.\nend define.\n\ndefine greet with name.\n  give back \"Salam, \" plus name.\nend define.\n\nshow call add with 14 and 28.\nshow call greet with \"Sabtain\"."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Define a function named double with x that gives back x times 2, then show call double with 9.",
+        starter: "define double with x.\n  give back x times 2.\nend define.\n",
+        expectedOutput: "18",
+        hint: "Add: show call double with 9.",
+        solution: "define double with x.\n  give back x times 2.\nend define.\nshow call double with 9."
+      }
+    },
+    {
+      id: "errors",
+      section: "Engo Tutorial",
+      subnav: "ERROR HANDLING",
+      title: "Engo Try...On Error",
+      sidebarLabel: "Engo Try...On Error",
+      body: `
+        <p>Handle runtime errors gracefully with <code class="inline">try. ... on error as err. ... end try.</code> and throw custom errors with <code class="inline">raise expr.</code>.</p>
+        <div class="note-box"><strong>Sandbox Security Guarantee:</strong> Resource and security limits (<code class="inline">--max-steps</code>, <code class="inline">--timeout</code>, recursion limit, <code class="inline">--max-collection</code>, <code class="inline">--max-text</code>, and <code class="inline">sys.exit</code>) are <strong>uncatchable</strong> by <code class="inline">try ... on error</code> so untrusted scripts can never bypass sandbox caps.</div>
+      `,
+      examples: [
+        {
+          title: "Catching & Raising Errors",
+          code: "try.\n  show 10 divided by 0.\non error as err.\n  show \"Caught: \" plus err.\nend try.\n\ntry.\n  raise \"invalid age\".\non error as msg.\n  show \"Custom: \" plus msg.\nend try."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Catch the raised error and show: Recovered",
+        starter: "try.\n  raise \"boom\".\non error as err.\n  \nend try.",
+        expectedOutput: "Recovered",
+        hint: "Inside on error, write: show \"Recovered\".",
+        solution: "try.\n  raise \"boom\".\non error as err.\n  show \"Recovered\".\nend try."
+      }
+    },
+    {
+      id: "modules",
+      section: "Engo Tutorial",
+      subnav: "MODULES",
+      title: "Engo Modules (use)",
+      sidebarLabel: "Engo Modules",
+      body: `
+        <p>Import standard library modules or local <code class="inline">.eng</code> files with <code class="inline">use</code>. Optional aliases let you namespace imported functions.</p>
+        <ul>
+          <li><strong>Stdlib modules:</strong> <code class="inline">use "math".</code>, <code class="inline">use "text".</code>, <code class="inline">use "time".</code>, <code class="inline">use "sys".</code></li>
+          <li><strong>Local modules:</strong> <code class="inline">use "helpers.eng".</code> or <code class="inline">use "helpers.eng" as h.</code></li>
+          <li><strong>Security:</strong> File imports obey <code class="inline">--no-io</code> (blocks file imports while keeping stdlib modules allowed) and <code class="inline">--allow-dir</code> (jails file imports), with cycle detection and single-load deduplication.</li>
+        </ul>
+      `,
+      examples: [
+        {
+          title: "Importing Local & Stdlib Modules",
+          code: "use \"math\".\nuse \"helpers.eng\" as h.\n\nshow call h.greet with \"Developer\".\nshow call h.square with 6.\nshow call math.sqrt with 81."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Import helpers.eng as h and show the result of call h.square with 5.",
+        starter: "use \"helpers.eng\" as h.\n",
+        expectedOutput: "25",
+        hint: "Add: show call h.square with 5.",
+        solution: "use \"helpers.eng\" as h.\nshow call h.square with 5."
+      }
+    },
+    {
+      id: "file-intro",
+      section: "File Handling",
+      subnav: "FILE I/O",
+      title: "Engo File Handling",
+      sidebarLabel: "Engo File Handling",
+      body: `
+        <p>Engo includes 4 core file builtins that work out of the box—and every one of them is governed by Engo's <code class="inline">IOPolicy</code> security layer:</p>
+        <div class="data-table-wrap"><table class="w3-table">
+          <thead><tr><th>Builtin</th><th>Call Form</th><th>Behavior</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">read_file</code></td><td><code class="inline">call read_file with path.</code></td><td>Returns full file contents as text</td></tr>
+            <tr><td><code class="inline">write_file</code></td><td><code class="inline">call write_file with path and text.</code></td><td>Creates or overwrites file</td></tr>
+            <tr><td><code class="inline">append_file</code></td><td><code class="inline">call append_file with path and text.</code></td><td>Appends text to file (creates if missing)</td></tr>
+            <tr><td><code class="inline">file_exists</code></td><td><code class="inline">call file_exists with path.</code></td><td>Returns <code class="inline">true</code> or <code class="inline">false</code></td></tr>
+          </tbody>
+        </table></div>
+        <div class="tip-box"><strong>Live Playground VFS:</strong> The Try it Yourself editor includes an in-memory virtual filesystem preloaded with <code class="inline">notes.txt</code> and <code class="inline">data.txt</code> so you can practice File I/O right in your browser!</div>
+      `,
+      examples: [
+        {
+          title: "Check and Read a File",
+          code: "check if call file_exists with \"notes.txt\".\n  show call read_file with \"notes.txt\".\nend check."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Show whether notes.txt exists using call file_exists.",
+        starter: "",
+        expectedOutput: "true",
+        hint: "Write: show call file_exists with \"notes.txt\".",
+        solution: "show call file_exists with \"notes.txt\"."
+      }
+    },
+    {
+      id: "file-read",
+      section: "File Handling",
+      subnav: "FILE I/O",
+      title: "Engo Read Files",
+      sidebarLabel: "Engo Read Files",
+      body: `
+        <p>Use <code class="inline">call read_file with path.</code> to load UTF-8 text from disk. Always wrap file reads in <code class="inline">try ... on error</code> when the file might not exist or when running under restricted permissions.</p>
+      `,
+      examples: [
+        {
+          title: "Reading and Splitting CSV Text",
+          code: "use \"text\".\ncreate variable named raw set to call read_file with \"data.txt\".\ncreate variable named items set to call text.split with raw and \",\".\nfor each fruit in items.\n  show fruit.\nend each."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Read data.txt and show its raw text.",
+        starter: "",
+        expectedOutput: "apple,banana,cherry",
+        hint: "Write: show call read_file with \"data.txt\".",
+        solution: "show call read_file with \"data.txt\"."
+      }
+    },
+    {
+      id: "file-write",
+      section: "File Handling",
+      subnav: "FILE I/O",
+      title: "Engo Write & Append Files",
+      sidebarLabel: "Engo Write & Append",
+      body: `
+        <p><code class="inline">write_file</code> creates a new file or replaces its contents. <code class="inline">append_file</code> adds text to the end without erasing existing lines.</p>
+        <p>Both functions obey <code class="inline">--allow-dir</code>, <code class="inline">--max-file-size</code>, dangling symlink checks, and Windows reserved device name blocking.</p>
+      `,
+      examples: [
+        {
+          title: "Write, Append, and Read Back",
+          code: "call write_file with \"log.txt\" and \"Start\\n\".\ncall append_file with \"log.txt\" and \"Finished\".\nshow call read_file with \"log.txt\"."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Write \"OK\" to \"status.txt\" and then show call read_file with \"status.txt\".",
+        starter: "call write_file with \"status.txt\" and \"OK\".\n",
+        expectedOutput: "OK",
+        hint: "Add: show call read_file with \"status.txt\".",
+        solution: "call write_file with \"status.txt\" and \"OK\".\nshow call read_file with \"status.txt\"."
+      }
+    },
+    {
+      id: "file-exists",
+      section: "File Handling",
+      subnav: "FILE I/O",
+      title: "Engo Check Files",
+      sidebarLabel: "Engo Check Files",
+      body: `
+        <p>Before reading or overwriting a file, check whether it exists with <code class="inline">call file_exists with path.</code>. It returns a boolean without throwing an error if the path is missing (though policy violations like <code class="inline">--no-io</code> still raise an error).</p>
+      `,
+      examples: [
+        {
+          title: "Safe Guard Before Reading",
+          code: "check if call file_exists with \"missing.txt\".\n  show call read_file with \"missing.txt\".\notherwise.\n  show \"File does not exist yet.\".\nend check."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Show whether \"ghost.txt\" exists.",
+        starter: "",
+        expectedOutput: "false",
+        hint: "Write: show call file_exists with \"ghost.txt\".",
+        solution: "show call file_exists with \"ghost.txt\"."
+      }
+    },
+    {
+      id: "stdlib-core",
+      section: "Standard Library",
+      subnav: "STDLIB",
+      title: "Engo Core Builtins",
+      sidebarLabel: "Core Builtins",
+      body: `
+        <p>Core builtins require no <code class="inline">use</code> statement. They cover collections (12 functions) and type inspection/casting (3 functions).</p>
+        <div class="data-table-wrap"><table class="w3-table">
+          <thead><tr><th>Function</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">length(v)</code></td><td>Rune count of text, item count of list, or entry count of map</td></tr>
+            <tr><td><code class="inline">push(list, item)</code></td><td>Appends item to list and returns new length</td></tr>
+            <tr><td><code class="inline">pop(list)</code></td><td>Removes and returns last list element</td></tr>
+            <tr><td><code class="inline">remove(list, index)</code></td><td>Removes and returns element at index</td></tr>
+            <tr><td><code class="inline">slice(seq, start, end)</code></td><td>Returns sub-list or sub-text from start to end-1</td></tr>
+            <tr><td><code class="inline">contains(col, item)</code></td><td>Checks membership in text, list, or map keys</td></tr>
+            <tr><td><code class="inline">keys(map)</code> / <code class="inline">values(map)</code></td><td>Returns sorted keys or corresponding values as a list</td></tr>
+            <tr><td><code class="inline">has_key(map, k)</code> / <code class="inline">get(map, k, fb)</code> / <code class="inline">delete(map, k)</code></td><td>Safe map lookup with fallback and deletion</td></tr>
+            <tr><td><code class="inline">range(start, end)</code></td><td>Generates integer list from start up to end-1</td></tr>
+            <tr><td><code class="inline">type_of(v)</code>, <code class="inline">to_text(v)</code>, <code class="inline">to_number(v)</code></td><td>Inspect and convert runtime types</td></tr>
+          </tbody>
+        </table></div>
+      `,
+      examples: [
+        {
+          title: "Core Builtins in Action",
+          code: "create variable named nums set to call range with 1 and 6.\nshow call slice with nums and 1 and 4.\nshow call pop with nums.\nshow nums."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Use call slice with [10, 20, 30, 40] and 1 and 3 and show the result.",
+        starter: "",
+        expectedOutput: "[20, 30]",
+        hint: "Write: show call slice with [10, 20, 30, 40] and 1 and 3.",
+        solution: "show call slice with [10, 20, 30, 40] and 1 and 3."
+      }
+    },
+    {
+      id: "stdlib-math",
+      section: "Standard Library",
+      subnav: "STDLIB",
+      title: "Engo Math Module",
+      sidebarLabel: "Engo Math",
+      body: `
+        <p>Load the math module with <code class="inline">use "math".</code> to access all 11 math functions: <code class="inline">abs</code>, <code class="inline">floor</code>, <code class="inline">ceil</code>, <code class="inline">round</code>, <code class="inline">round_to</code>, <code class="inline">format</code>, <code class="inline">sqrt</code>, <code class="inline">pow</code>, <code class="inline">min</code>, <code class="inline">max</code>, and <code class="inline">pi</code>.</p>
+      `,
+      examples: [
+        {
+          title: "Using math Functions",
+          code: "use \"math\".\nshow call math.sqrt with 144.\nshow call math.pow with 2 and 8.\nshow call math.round_to with call math.pi and 2.\nshow call math.max with 15 and 42."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Import math and show the result of call math.pow with 3 and 4.",
+        starter: "use \"math\".\n",
+        expectedOutput: "81",
+        hint: "Add: show call math.pow with 3 and 4.",
+        solution: "use \"math\".\nshow call math.pow with 3 and 4."
+      }
+    },
+    {
+      id: "stdlib-text",
+      section: "Standard Library",
+      subnav: "STDLIB",
+      title: "Engo Text Module",
+      sidebarLabel: "Engo Text Module",
+      body: `
+        <p>Load the text module with <code class="inline">use "text".</code> for all 11 string utilities: <code class="inline">upper</code>, <code class="inline">lower</code>, <code class="inline">trim</code>, <code class="inline">split</code>, <code class="inline">join</code>, <code class="inline">replace</code>, <code class="inline">starts_with</code>, <code class="inline">ends_with</code>, <code class="inline">index_of</code>, <code class="inline">repeat</code>, and <code class="inline">chars</code>.</p>
+      `,
+      examples: [
+        {
+          title: "Text Processing",
+          code: "use \"text\".\ncreate variable named clean set to call text.trim with \"  engo lang  \".\nshow call text.upper with clean.\nshow call text.replace with clean and \"lang\" and \"language\".\nshow call text.join with [\"a\", \"b\", \"c\"] and \"-\"."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Import text and show call text.upper with \"engo\".",
+        starter: "use \"text\".\n",
+        expectedOutput: "ENGO",
+        hint: "Add: show call text.upper with \"engo\".",
+        solution: "use \"text\".\nshow call text.upper with \"engo\"."
+      }
+    },
+    {
+      id: "stdlib-time",
+      section: "Standard Library",
+      subnav: "STDLIB",
+      title: "Engo Time Module",
+      sidebarLabel: "Engo Time Module",
+      body: `
+        <p>Load the time module with <code class="inline">use "time".</code> to work with Unix timestamps, UTC formatting, and deadline-aware delays:</p>
+        <ul>
+          <li><code class="inline">call time.now.</code> — current Unix timestamp in seconds.</li>
+          <li><code class="inline">call time.now_ms.</code> — current Unix timestamp in milliseconds.</li>
+          <li><code class="inline">call time.format with ts and layout.</code> — formats Unix seconds in UTC using <code class="inline">"date"</code>, <code class="inline">"datetime"</code>, <code class="inline">"rfc3339"</code>, or a Go time layout.</li>
+          <li><code class="inline">call time.sleep with ms.</code> — sleeps 0–60,000 ms and wakes immediately if <code class="inline">--timeout</code> expires.</li>
+        </ul>
+      `,
+      examples: [
+        {
+          title: "Formatting UTC Timestamps",
+          code: "use \"time\".\nshow call time.format with 0 and \"date\".\nshow call time.format with 0 and \"rfc3339\".\ncreate variable named now set to call time.now.\nshow call time.format with now and \"datetime\"."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Import time and show call time.format with 0 and \"date\".",
+        starter: "use \"time\".\n",
+        expectedOutput: "1970-01-01",
+        hint: "Add: show call time.format with 0 and \"date\".",
+        solution: "use \"time\".\nshow call time.format with 0 and \"date\"."
+      }
+    },
+    {
+      id: "stdlib-sys",
+      section: "Standard Library",
+      subnav: "STDLIB",
+      title: "Engo Sys Module",
+      sidebarLabel: "Engo Sys Module",
+      body: `
+        <p>The <code class="inline">use "sys".</code> module equips Engo scripts for real command-line tooling:</p>
+        <ul>
+          <li><code class="inline">call sys.args.</code> — returns a list of CLI arguments passed after the script name (works with <code class="inline">engo run</code> and <code class="inline">engo build</code> binaries).</li>
+          <li><code class="inline">call sys.env with key.</code> — returns the environment variable value or <code class="inline">nothing</code> (blocked under <code class="inline">--no-io</code>).</li>
+          <li><code class="inline">call sys.read_line.</code> — reads one line from stdin without printing a prompt.</li>
+          <li><code class="inline">call sys.exit with code.</code> — terminates immediately with exit code 0–255 (uncatchable).</li>
+        </ul>
+      `,
+      examples: [
+        {
+          title: "Reading CLI Args & Environment",
+          code: "use \"sys\".\nshow call sys.args.\nshow call sys.env with \"ENGO_ENV\"."
+        }
+      ],
+      exercise: {
+        mode: "code",
+        prompt: "Import sys and show the ENGO_ENV environment variable (set to 'playground' in this browser).",
+        starter: "use \"sys\".\n",
+        expectedOutput: "playground",
+        hint: "Write: show call sys.env with \"ENGO_ENV\".",
+        solution: "use \"sys\".\nshow call sys.env with \"ENGO_ENV\"."
+      }
+    },
+    {
+      id: "sandbox",
+      section: "Tooling & Security",
+      subnav: "SANDBOX",
+      title: "Sandbox & Security Limits",
+      sidebarLabel: "Sandbox & Limits",
+      body: `
+        <p>Engo is engineered to execute untrusted scripts safely. Every limit below is enforced in the VM/IOPolicy and cannot be caught or bypassed by <code class="inline">try ... on error</code>:</p>
+        <div class="data-table-wrap"><table class="w3-table">
+          <thead><tr><th>CLI Flag</th><th>Default</th><th>Protection</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">--max-steps N</code></td><td>Unlimited</td><td>Caps total VM bytecode instructions executed</td></tr>
+            <tr><td><code class="inline">--timeout D</code></td><td>Unlimited</td><td>Hard wall-clock deadline (also interrupts <code class="inline">time.sleep</code>)</td></tr>
+            <tr><td><code class="inline">--max-collection N</code></td><td>1,000,000</td><td>Caps list, map, and <code class="inline">range</code> allocations</td></tr>
+            <tr><td><code class="inline">--max-text N</code></td><td>10 MiB</td><td>Caps text concatenation and all text-producing builtins</td></tr>
+            <tr><td><code class="inline">--no-io</code></td><td>Off</td><td>Disables file I/O, file <code class="inline">use</code> imports, and <code class="inline">sys.env</code></td></tr>
+            <tr><td><code class="inline">--allow-dir DIR</code></td><td>Unrestricted</td><td>Jails all file I/O and file imports; blocks <code class="inline">..</code>, symlinks, dangling symlinks, UNC paths, and Windows device names</td></tr>
+            <tr><td><code class="inline">--max-file-size B</code></td><td>10 MiB</td><td>Caps read/write file sizes</td></tr>
+          </tbody>
+        </table></div>
+      `,
+      examples: [
+        {
+          title: "Sandboxed Execution Command",
+          code: "# Run in your terminal with strict sandbox flags:\n# engo run --no-io --max-steps 100000 --timeout 2s --max-text 65536 script.eng\nshow \"Safe sandboxed execution!\"."
+        }
+      ],
+      exercise: {
+        mode: "blank",
+        prompt: "Which flag disables all file I/O, file imports, and sys.env?",
+        template: "engo run ___ script.eng",
+        blanks: ["--no-io"],
+        hint: "Starts with --no-",
+        solution: "--no-io"
+      }
+    },
+    {
+      id: "testing",
+      section: "Tooling & Security",
+      subnav: "CLI",
+      title: "Testing with engo test",
+      sidebarLabel: "Writing Tests",
+      body: `
+        <p>Engo ships with a zero-dependency test runner. Name your test files <code class="inline">*_test.eng</code> and define zero-argument functions starting with <code class="inline">test_</code>. Any test that completes without raising an error passes; raising an error fails the test.</p>
+      `,
+      examples: [
+        {
+          title: "math_test.eng",
+          code: "define assert_eq with actual and expected.\n  check if actual is not equal to expected.\n    raise \"Expected \" plus call to_text with expected plus \", got \" plus call to_text with actual.\n  end check.\nend define.\n\ndefine test_addition.\n  call assert_eq with 2 plus 2 and 4.\nend define.\n\ncall test_addition.\nshow \"All tests passed!\"."
+        }
+      ],
+      exercise: {
+        mode: "blank",
+        prompt: "What prefix must zero-argument test functions use so 'engo test' discovers them?",
+        template: "define ___my_feature.\n  show \"ok\".\nend define.",
+        blanks: ["test_"],
+        hint: "Four letters plus an underscore.",
+        solution: "test_"
+      }
+    },
+    {
+      id: "cli",
+      section: "Tooling & Security",
+      subnav: "CLI",
+      title: "CLI & Standalone Builds",
+      sidebarLabel: "CLI & Builds",
+      body: `
+        <p>The <code class="inline">engo</code> CLI includes everything you need to write, format, check, test, and distribute standalone executables:</p>
+        <div class="data-table-wrap"><table class="w3-table">
+          <thead><tr><th>Subcommand</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">engo repl</code></td><td>Interactive Read-Eval-Print Loop</td></tr>
+            <tr><td><code class="inline">engo run [flags] file.eng [args...]</code></td><td>Compile and run with optional sandbox flags and forwarded args</td></tr>
+            <tr><td><code class="inline">engo fmt [-w|-c] file.eng</code></td><td>Format source code (<code class="inline">-w</code> writes in place, <code class="inline">-c</code> checks in CI)</td></tr>
+            <tr><td><code class="inline">engo check file.eng</code></td><td>Parse and compile without executing</td></tr>
+            <tr><td><code class="inline">engo test [path]</code></td><td>Discover and run <code class="inline">*_test.eng</code> suites</td></tr>
+            <tr><td><code class="inline">engo build file.eng -o app</code></td><td>Bundle bytecode + runtime into a standalone binary</td></tr>
+            <tr><td><code class="inline">engo version</code></td><td>Print the installed Engo version</td></tr>
+          </tbody>
+        </table></div>
+      `,
+      examples: [
+        {
+          title: "Build & Run a Standalone Binary",
+          code: "# Terminal workflow:\n# engo fmt -w app.eng\n# engo check app.eng\n# engo build app.eng -o myapp\n# ./myapp arg1 arg2\nshow \"Standalone binary ready!\"."
+        }
+      ],
+      exercise: {
+        mode: "blank",
+        prompt: "Which subcommand compiles an Engo script into a standalone native executable?",
+        template: "engo ___ app.eng -o app",
+        blanks: ["build"],
+        hint: "Same subcommand Go uses to compile binaries.",
+        solution: "build"
+      }
+    },
+    {
+      id: "quiz",
+      section: "Practice & Reference",
+      subnav: "QUIZ",
+      title: "Engo Interactive Quiz",
+      sidebarLabel: "Engo Quiz",
+      isQuiz: true
+    },
+    {
+      id: "reference",
+      section: "Practice & Reference",
+      subnav: "REFERENCE",
+      title: "Engo Built-in Reference (All 49)",
+      sidebarLabel: "Built-in Reference",
+      isReference: true
+    },
+    {
+      id: "glossary",
+      section: "Practice & Reference",
+      subnav: "REFERENCE",
+      title: "Engo Keywords & Operators",
+      sidebarLabel: "Keywords & Glossary",
+      isGlossary: true
+    }
+  ];
+
+  const QUIZ_QUESTIONS = [
+    {
+      q: "1. How do you call a function named add with arguments 3 and 5 in Engo?",
+      opts: ["add(3, 5).", "call add with 3 and 5.", "run add(3, 5).", "invoke add 3, 5."],
+      ans: 1
+    },
+    {
+      q: "2. What terminates every statement in Engo?",
+      opts: ["A semicolon (;)", "A period (.) followed by whitespace or EOF", "A colon (:)", "Indentation alone"],
+      ans: 1
+    },
+    {
+      q: "3. Which character begins a comment in Engo?",
+      opts: ["//", "--", "#", "/*"],
+      ans: 2
+    },
+    {
+      q: "4. What happens if you read a variable declared without an initial value?",
+      opts: ["It returns nothing", "It returns 0", "It raises a runtime error", "It returns an empty string"],
+      ans: 2
+    },
+    {
+      q: "5. Which of the following is NOT one of Engo's 7 value types?",
+      opts: ["nothing", "map", "class", "list"],
+      ans: 2
+    },
+    {
+      q: "6. Can 'try ... on error' catch a --max-steps or --max-text violation?",
+      opts: ["Yes, always", "Only with 'on error as err'", "No, sandbox limits are uncatchable", "Only under --no-io"],
+      ans: 2
+    },
+    {
+      q: "7. Which statement reassigns an existing variable x to 10?",
+      opts: ["x is now 10.", "x := 10.", "let x = 10.", "update x -> 10."],
+      ans: 0
+    },
+    {
+      q: "8. What does '2 equals 2.0' evaluate to in Engo?",
+      opts: ["false", "true", "Runtime type error", "nothing"],
+      ans: 1
+    },
+    {
+      q: "9. Which module provides CLI arguments, environment variables, stdin reading, and exit codes?",
+      opts: ["os", "cli", "sys", "io"],
+      ans: 2
+    },
+    {
+      q: "10. Under --no-io, what happens when a script runs 'use \"math\".' vs 'use \"secret.txt\".'?",
+      opts: ["Both are blocked", "Both are allowed", "Stdlib 'math' is allowed; file 'secret.txt' is blocked", "File is allowed; stdlib is blocked"],
+      ans: 2
+    },
+    {
+      q: "11. Which keyword can universally close any open block (except the try half before on error)?",
+      opts: ["break.", "stop here.", "done.", "close."],
+      ans: 1
+    },
+    {
+      q: "12. How does 'engo test' discover test functions inside '*_test.eng' files?",
+      opts: ["Any function ending in _test", "Zero-argument functions starting with test_", "Functions marked @test", "Only a function named main_test"],
+      ans: 1
+    }
+  ];
+
+  const ALL_BUILTINS = [
+    { mod: "core", name: "length", syntax: "call length with v.", desc: "Length of text (runes), list, or map" },
+    { mod: "core", name: "push", syntax: "call push with list and item.", desc: "Append item to list, return new length" },
+    { mod: "core", name: "pop", syntax: "call pop with list.", desc: "Remove and return last item of list" },
+    { mod: "core", name: "remove", syntax: "call remove with list and index.", desc: "Remove and return item at index" },
+    { mod: "core", name: "slice", syntax: "call slice with seq and start and end.", desc: "Sub-list or sub-text [start, end)" },
+    { mod: "core", name: "contains", syntax: "call contains with col and item.", desc: "Check membership in text, list, or map keys" },
+    { mod: "core", name: "keys", syntax: "call keys with map.", desc: "Sorted list of map keys" },
+    { mod: "core", name: "values", syntax: "call values with map.", desc: "List of map values in sorted key order" },
+    { mod: "core", name: "has_key", syntax: "call has_key with map and key.", desc: "Boolean check if key exists in map" },
+    { mod: "core", name: "get", syntax: "call get with map and key and fallback.", desc: "Return map[key] or fallback if absent" },
+    { mod: "core", name: "delete", syntax: "call delete with map and key.", desc: "Delete key from map, return true if existed" },
+    { mod: "core", name: "range", syntax: "call range with start and end.", desc: "Generate integer list [start, end)" },
+    { mod: "core", name: "type_of", syntax: "call type_of with v.", desc: "Return type name as text" },
+    { mod: "core", name: "to_text", syntax: "call to_text with v.", desc: "Convert any value to text" },
+    { mod: "core", name: "to_number", syntax: "call to_number with v.", desc: "Convert numeric text/bool to number" },
+    { mod: "file", name: "read_file", syntax: "call read_file with path.", desc: "Read UTF-8 file contents as text" },
+    { mod: "file", name: "write_file", syntax: "call write_file with path and content.", desc: "Create or overwrite file with text" },
+    { mod: "file", name: "append_file", syntax: "call append_file with path and content.", desc: "Append text to file" },
+    { mod: "file", name: "file_exists", syntax: "call file_exists with path.", desc: "Return true if path exists" },
+    { mod: "math", name: "math.abs", syntax: "call math.abs with x.", desc: "Absolute value" },
+    { mod: "math", name: "math.floor", syntax: "call math.floor with x.", desc: "Largest integer <= x" },
+    { mod: "math", name: "math.ceil", syntax: "call math.ceil with x.", desc: "Smallest integer >= x" },
+    { mod: "math", name: "math.round", syntax: "call math.round with x.", desc: "Round to nearest integer" },
+    { mod: "math", name: "math.round_to", syntax: "call math.round_to with x and places.", desc: "Round to N decimal places" },
+    { mod: "math", name: "math.format", syntax: "call math.format with x and places.", desc: "Format number to fixed decimal text" },
+    { mod: "math", name: "math.sqrt", syntax: "call math.sqrt with x.", desc: "Square root of non-negative number" },
+    { mod: "math", name: "math.pow", syntax: "call math.pow with base and exp.", desc: "Raise base to exponent" },
+    { mod: "math", name: "math.min", syntax: "call math.min with a and b.", desc: "Smaller of two numbers" },
+    { mod: "math", name: "math.max", syntax: "call math.max with a and b.", desc: "Larger of two numbers" },
+    { mod: "math", name: "math.pi", syntax: "call math.pi.", desc: "Mathematical constant pi" },
+    { mod: "text", name: "text.upper", syntax: "call text.upper with s.", desc: "Convert text to uppercase" },
+    { mod: "text", name: "text.lower", syntax: "call text.lower with s.", desc: "Convert text to lowercase" },
+    { mod: "text", name: "text.trim", syntax: "call text.trim with s.", desc: "Trim leading and trailing whitespace" },
+    { mod: "text", name: "text.split", syntax: "call text.split with s and sep.", desc: "Split text into list by separator" },
+    { mod: "text", name: "text.join", syntax: "call text.join with list and sep.", desc: "Join list items into text" },
+    { mod: "text", name: "text.replace", syntax: "call text.replace with s and old and new.", desc: "Replace all occurrences of old with new" },
+    { mod: "text", name: "text.starts_with", syntax: "call text.starts_with with s and prefix.", desc: "Check if text starts with prefix" },
+    { mod: "text", name: "text.ends_with", syntax: "call text.ends_with with s and suffix.", desc: "Check if text ends with suffix" },
+    { mod: "text", name: "text.index_of", syntax: "call text.index_of with s and sub.", desc: "Index of substring or -1" },
+    { mod: "text", name: "text.repeat", syntax: "call text.repeat with s and count.", desc: "Repeat text count times (capped)" },
+    { mod: "text", name: "text.chars", syntax: "call text.chars with s.", desc: "Split text into list of Unicode characters" },
+    { mod: "time", name: "time.now", syntax: "call time.now.", desc: "Current Unix time in seconds" },
+    { mod: "time", name: "time.now_ms", syntax: "call time.now_ms.", desc: "Current Unix time in milliseconds" },
+    { mod: "time", name: "time.format", syntax: "call time.format with sec and layout.", desc: "Format Unix seconds in UTC (date, datetime, rfc3339)" },
+    { mod: "time", name: "time.sleep", syntax: "call time.sleep with ms.", desc: "Sleep 0-60000 ms (interruptible by --timeout)" },
+    { mod: "sys", name: "sys.args", syntax: "call sys.args.", desc: "List of CLI arguments passed to script" },
+    { mod: "sys", name: "sys.env", syntax: "call sys.env with key.", desc: "Environment variable or nothing (blocked under --no-io)" },
+    { mod: "sys", name: "sys.read_line", syntax: "call sys.read_line.", desc: "Read one line from stdin without prompt" },
+    { mod: "sys", name: "sys.exit", syntax: "call sys.exit with code.", desc: "Exit process with code 0-255 (uncatchable)" }
+  ];
+
+  const SUBNAV_ITEMS = [
+    { label: "HOME", target: "home" },
+    { label: "SYNTAX", target: "syntax" },
+    { label: "VARIABLES", target: "variables" },
+    { label: "DATA TYPES", target: "data-types" },
+    { label: "OPERATORS", target: "operators" },
+    { label: "LISTS & MAPS", target: "lists" },
+    { label: "CONTROL FLOW", target: "conditionals" },
+    { label: "FUNCTIONS", target: "functions" },
+    { label: "ERROR HANDLING", target: "errors" },
+    { label: "MODULES", target: "modules" },
+    { label: "FILE I/O", target: "file-intro" },
+    { label: "STDLIB", target: "stdlib-core" },
+    { label: "SANDBOX", target: "sandbox" },
+    { label: "CLI", target: "cli" },
+    { label: "QUIZ", target: "quiz" },
+    { label: "REFERENCE", target: "reference" }
+  ];
+
+  function getPracticeLessons() {
+    return LESSONS.filter(function (l) { return !!l.exercise; });
+  }
+
+  function renderSubnav() {
+    const cur = LESSONS.find(function (l) { return l.id === currentLessonId; }) || LESSONS[0];
+    const bar = document.getElementById("subnavBar");
+    bar.innerHTML = SUBNAV_ITEMS.map(function (item) {
+      const active = cur.subnav === item.label ? " active" : "";
+      return "<button class=\"subnav-tab" + active + "\" data-jump=\"" + item.target + "\">" + item.label + "</button>";
+    }).join("");
+  }
+
+  function renderSidebar() {
+    const nav = document.getElementById("sidebarNav");
+    const groups = [];
+    const seen = {};
+    LESSONS.forEach(function (l) {
+      if (!seen[l.section]) {
+        seen[l.section] = [];
+        groups.push({ title: l.section, items: seen[l.section] });
+      }
+      seen[l.section].push(l);
+    });
+
+    nav.innerHTML = groups.map(function (g) {
+      const links = g.items.map(function (l) {
+        const active = l.id === currentLessonId ? " active" : "";
+        const check = completedLessons[l.id] ? "<span class=\"sidebar-check\" title=\"Completed\">&#10003;</span>" : "";
+        return "<button class=\"sidebar-link" + active + "\" data-jump=\"" + l.id + "\"><span>" + escapeHtml(l.sidebarLabel) + "</span>" + check + "</button>";
+      }).join("");
+      return "<div class=\"sidebar-section-title\">" + escapeHtml(g.title) + "</div>" + links;
+    }).join("");
+  }
+
+  function renderProgressBar() {
+    const total = getPracticeLessons().length;
+    const done = getPracticeLessons().filter(function (l) { return !!completedLessons[l.id]; }).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    return `
+      <div class="progress-strip">
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <span class="progress-label">${done} / ${total} exercises (${pct}%)</span>
+        <button class="btn-reset-progress" id="resetProgressBtn">Reset</button>
+      </div>
+    `;
+  }
+
+  function renderNavButtons(idx) {
+    const prev = idx > 0 ? LESSONS[idx - 1] : null;
+    const next = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;
+    return `
+      <div class="nav-row">
+        <button class="btn-nav${prev ? "" : " outline"}" ${prev ? "data-jump=\"" + prev.id + "\"" : "disabled"}>&#10094; Previous</button>
+        <button class="btn-nav" ${next ? "data-jump=\"" + next.id + "\"" : "disabled"}>Next &#10095;</button>
+      </div>
+    `;
+  }
+
+  function renderExampleCard(ex, exIdx) {
+    return `
+      <div class="example-card">
+        <div class="example-header">
+          <div class="example-title">${escapeHtml(ex.title || "Example")}</div>
+          <button class="btn-copy-code" data-copy-ex="${exIdx}">Copy</button>
+        </div>
+        <div class="code-block">${highlightEngo(ex.code)}</div>
+        <button class="btn-try" data-try-ex="${exIdx}">Try it Yourself &raquo;</button>
+      </div>
+    `;
+  }
+
+  function renderExerciseCard(lesson) {
+    const ex = lesson.exercise;
+    const isDone = !!completedLessons[lesson.id];
+    let inner = "";
+    if (ex.mode === "blank") {
+      const parts = ex.template.split("___");
+      let html = "";
+      for (let i = 0; i < parts.length; i++) {
+        html += escapeHtml(parts[i]).replace(/\n/g, "<br>");
+        if (i < parts.length - 1) {
+          html += "<input type=\"text\" class=\"exercise-blank-input\" data-blank-idx=\"" + i + "\" autocomplete=\"off\" spellcheck=\"false\" aria-label=\"Blank " + (i + 1) + "\">";
+        }
+      }
+      inner = "<div class=\"exercise-box\">" + html + "</div>";
+    } else {
+      inner = "<textarea class=\"exercise-textarea\" id=\"exerciseCodeInput\" spellcheck=\"false\" aria-label=\"Practice code editor\">" + escapeHtml(ex.starter || "") + "</textarea>";
+    }
+
+    return `
+      <section class="exercise-card" id="exerciseSection">
+        <div class="exercise-top">
+          <h3 class="exercise-title">Practice Exercise</h3>
+          <span class="exercise-badge${isDone ? " done" : ""}" id="exerciseBadge">${isDone ? "&#10003; Completed" : "Hands-On Practice"}</span>
+        </div>
+        <p class="exercise-prompt">${escapeHtml(ex.prompt)}</p>
+        ${inner}
+        <div class="exercise-actions">
+          <button class="btn-ex-submit" id="checkExerciseBtn">Check Answer &#10095;</button>
+          <button class="btn-ex-sec" id="hintExerciseBtn">Show Hint</button>
+          <button class="btn-ex-sec" id="solutionExerciseBtn">Show Solution</button>
+          ${ex.mode === "code" ? "<button class=\"btn-ex-sec\" id=\"openExInPlaygroundBtn\">Open in Playground</button>" : ""}
+        </div>
+        <div class="exercise-feedback" id="exerciseFeedback"></div>
+      </section>
+    `;
+  }
+
+  function renderHome() {
+    const idx = 0;
+    const homeEx = {
+      title: "Example",
+      code: "show \"Hello, World!\".\ncreate variable named language set to \"Engo\".\nshow \"Learning \" plus language plus \" is fun!\"."
+    };
+    return `
+      <h1 class="lesson-title">Engo Tutorial</h1>
+      ${renderNavButtons(idx)}
+      <div class="intro-panel">
+        <h2>Learn Engo</h2>
+        <p><strong>Engo</strong> is a readable, natural-English programming language compiled to fast bytecode and built for safe sandboxed execution.</p>
+        <p>Write clean scripts, automate files, test with <code class="inline">engo test</code>, and ship single-file executables with <code class="inline">engo build</code>.</p>
+        <p>Engo is easy to learn &mdash; and you can practice every single concept live right here.</p>
+        <button class="btn-green-lg" data-jump="intro">Start learning Engo now &raquo;</button>
+      </div>
+      ${renderProgressBar()}
+      <h2 class="section-heading">Learning by Examples</h2>
+      <p class="prose">With our built-in <strong>Try it Yourself</strong> playground, you can edit real Engo code and run it instantly in your browser &mdash; including file I/O and modules.</p>
+      ${renderExampleCard(homeEx, 0)}
+      <p><strong>Click on the "Try it Yourself" button to see how it works.</strong></p>
+
+      <h2 class="section-heading">Explore Every Section of Engo</h2>
+      <div class="home-grid">
+        <div class="home-card">
+          <div>
+            <h3>Core Language</h3>
+            <p>Variables, 7 data types, operators, lists, maps, loops, functions, modules, and error handling.</p>
+          </div>
+          <button data-jump="syntax">Start Core Syntax &raquo;</button>
+        </div>
+        <div class="home-card">
+          <div>
+            <h3>File Handling</h3>
+            <p>Read, write, append, and verify files safely with Engo's IOPolicy and live virtual filesystem.</p>
+          </div>
+          <button data-jump="file-intro">File Handling &raquo;</button>
+        </div>
+        <div class="home-card">
+          <div>
+            <h3>49 Standard Builtins</h3>
+            <p>Master core collection helpers plus the math, text, time, and sys modules.</p>
+          </div>
+          <button data-jump="reference">Built-in Reference &raquo;</button>
+        </div>
+        <div class="home-card">
+          <div>
+            <h3>Sandbox &amp; Quiz</h3>
+            <p>Learn --no-io, --allow-dir, --max-steps, --max-text, and test your knowledge with a 12-question quiz.</p>
+          </div>
+          <button data-jump="quiz">Take the Engo Quiz &raquo;</button>
+        </div>
+      </div>
+      ${renderNavButtons(idx)}
+    `;
+  }
+
+  function renderQuiz(idx) {
+    const cards = QUIZ_QUESTIONS.map(function (item, qIdx) {
+      const opts = item.opts.map(function (o, oIdx) {
+        return "<button class=\"quiz-opt\" data-q=\"" + qIdx + "\" data-o=\"" + oIdx + "\">" + escapeHtml(o) + "</button>";
+      }).join("");
+      return "<div class=\"quiz-card\" data-qcard=\"" + qIdx + "\"><div class=\"quiz-q\">" + escapeHtml(item.q) + "</div>" + opts + "</div>";
+    }).join("");
+
+    return `
+      <h1 class="lesson-title">Engo Interactive Quiz</h1>
+      ${renderNavButtons(idx)}
+      ${renderProgressBar()}
+      <p class="prose">Test your knowledge of Engo syntax, types, standard library, and sandbox security. Select one answer per question and click <strong>Grade Quiz</strong>.</p>
+      <div id="quizContainer">${cards}</div>
+      <div style="display:flex;gap:12px;align-items:center;margin:20px 0;">
+        <button class="btn-green-lg" id="gradeQuizBtn">Grade Quiz</button>
+        <button class="btn-nav outline" id="resetQuizBtn">Reset Quiz</button>
+      </div>
+      <div id="quizResultBox" class="tip-box" style="display:none;"></div>
+      ${renderNavButtons(idx)}
+    `;
+  }
+
+  function renderReference(idx) {
+    return `
+      <h1 class="lesson-title">Engo Built-in Reference (49 Functions)</h1>
+      ${renderNavButtons(idx)}
+      ${renderProgressBar()}
+      <p class="prose">Every built-in function in Engo. Remember: always invoke builtins with <code class="inline">call ... with ...</code> syntax.</p>
+      <div class="ref-filter-bar">
+        <input type="text" id="refSearchInput" placeholder="Filter by function name or description...">
+        <select id="refModuleSelect" aria-label="Filter by module">
+          <option value="all">All Modules (49)</option>
+          <option value="core">Core (15)</option>
+          <option value="file">File I/O (4)</option>
+          <option value="math">math (11)</option>
+          <option value="text">text (11)</option>
+          <option value="time">time (4)</option>
+          <option value="sys">sys (4)</option>
+        </select>
+      </div>
+      <div class="data-table-wrap">
+        <table class="w3-table">
+          <thead><tr><th>Module</th><th>Function</th><th>Engo Call Syntax</th><th>Description</th></tr></thead>
+          <tbody id="refTableBody"></tbody>
+        </table>
+      </div>
+      ${renderNavButtons(idx)}
+    `;
+  }
+
+  function renderGlossary(idx) {
+    return `
+      <h1 class="lesson-title">Engo Keywords &amp; Glossary</h1>
+      ${renderNavButtons(idx)}
+      ${renderProgressBar()}
+      <div class="prose">
+        <h2 class="section-heading">Statement Keywords</h2>
+        <div class="data-table-wrap"><table class="w3-table">
+          <thead><tr><th>Keyword / Phrase</th><th>Role</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">create variable [named|called] x [set to v].</code></td><td>Declare a variable (also <code class="inline">make dynamic field</code>)</td></tr>
+            <tr><td><code class="inline">x is now v.</code> / <code class="inline">x set to v.</code></td><td>Assign to variable or indexed list/map element</td></tr>
+            <tr><td><code class="inline">show expr.</code></td><td>Print value followed by newline</td></tr>
+            <tr><td><code class="inline">ask prompt</code></td><td>Prompt and read line from stdin</td></tr>
+            <tr><td><code class="inline">check if</code> / <code class="inline">otherwise check if</code> / <code class="inline">otherwise</code> / <code class="inline">end check.</code></td><td>Conditional branching (also <code class="inline">in case that</code>)</td></tr>
+            <tr><td><code class="inline">repeat while</code> / <code class="inline">repeat until</code> / <code class="inline">end repeat.</code></td><td>Condition-based loops</td></tr>
+            <tr><td><code class="inline">for each item in col.</code> / <code class="inline">end each.</code></td><td>Iterate list elements, text characters, or sorted map keys</td></tr>
+            <tr><td><code class="inline">define fn [with a and b].</code> / <code class="inline">give back [v].</code> / <code class="inline">end define.</code></td><td>Function declaration and return</td></tr>
+            <tr><td><code class="inline">call fn [with a and b].</code></td><td>Invoke user function or builtin</td></tr>
+            <tr><td><code class="inline">try.</code> / <code class="inline">on error [as err].</code> / <code class="inline">end try.</code> / <code class="inline">raise expr.</code></td><td>Structured error handling</td></tr>
+            <tr><td><code class="inline">use "mod" [as alias].</code></td><td>Import stdlib or local <code class="inline">.eng</code> module</td></tr>
+            <tr><td><code class="inline">stop here.</code></td><td>Universal block closer (except try body before on error)</td></tr>
+            <tr><td><code class="inline">please</code>, <code class="inline">named</code>, <code class="inline">called</code></td><td>Contextual optional readability words</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      ${renderNavButtons(idx)}
+    `;
+  }
+
+  function populateRefTable() {
+    const tbody = document.getElementById("refTableBody");
+    if (!tbody) return;
+    const q = (document.getElementById("refSearchInput").value || "").toLowerCase().trim();
+    const mod = document.getElementById("refModuleSelect").value;
+    const rows = ALL_BUILTINS.filter(function (b) {
+      if (mod !== "all" && b.mod !== mod) return false;
+      if (!q) return true;
+      return b.name.toLowerCase().includes(q) || b.desc.toLowerCase().includes(q) || b.syntax.toLowerCase().includes(q);
+    });
+    tbody.innerHTML = rows.map(function (b) {
+      return "<tr><td><strong>" + escapeHtml(b.mod) + "</strong></td><td><code class=\"inline\">" + escapeHtml(b.name) + "</code></td><td><code class=\"inline\">" + escapeHtml(b.syntax) + "</code></td><td>" + escapeHtml(b.desc) + "</td></tr>";
+    }).join("") || "<tr><td colspan=\"4\">No matching builtins found.</td></tr>";
+  }
+
+  function renderCurrentLesson() {
+    const idx = LESSONS.findIndex(function (l) { return l.id === currentLessonId; });
+    const lesson = LESSONS[idx >= 0 ? idx : 0];
+    const container = document.getElementById("lessonContainer");
+
+    if (lesson.isHome) {
+      container.innerHTML = renderHome();
+    } else if (lesson.isQuiz) {
+      container.innerHTML = renderQuiz(idx);
+      bindQuizEvents();
+    } else if (lesson.isReference) {
+      container.innerHTML = renderReference(idx);
+      populateRefTable();
+      document.getElementById("refSearchInput").addEventListener("input", populateRefTable);
+      document.getElementById("refModuleSelect").addEventListener("change", populateRefTable);
+    } else if (lesson.isGlossary) {
+      container.innerHTML = renderGlossary(idx);
+    } else {
+      const exHtml = (lesson.examples || []).map(function (ex, i) { return renderExampleCard(ex, i); }).join("");
+      const practiceHtml = lesson.exercise ? renderExerciseCard(lesson) : "";
+      container.innerHTML = `
+        <h1 class="lesson-title">${escapeHtml(lesson.title)}</h1>
+        ${renderNavButtons(idx)}
+        ${renderProgressBar()}
+        <div class="prose">${lesson.body}</div>
+        ${exHtml}
+        ${practiceHtml}
+        ${renderNavButtons(idx)}
+      `;
+      if (lesson.exercise) bindExerciseEvents(lesson);
+    }
+
+    bindLessonButtons(lesson);
+    renderSubnav();
+    renderSidebar();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function copyText(text, btn) {
+    const done = function () {
+      const old = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(function () { btn.textContent = old; }, 1200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  function bindLessonButtons(lesson) {
+    const container = document.getElementById("lessonContainer");
+    const examples = lesson.isHome
+      ? [{ code: "show \"Hello, World!\".\ncreate variable named language set to \"Engo\".\nshow \"Learning \" plus language plus \" is fun!\"." }]
+      : (lesson.examples || []);
+
+    container.querySelectorAll("[data-try-ex]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const i = Number(btn.getAttribute("data-try-ex"));
+        if (examples[i]) openTryitModal(examples[i].code);
+      });
+    });
+
+    container.querySelectorAll("[data-copy-ex]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const i = Number(btn.getAttribute("data-copy-ex"));
+        if (examples[i]) copyText(examples[i].code, btn);
+      });
+    });
+
+    const resetBtn = document.getElementById("resetProgressBtn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        completedLessons = {};
+        saveProgress();
+        renderCurrentLesson();
+      });
+    }
+  }
+
+  function bindExerciseEvents(lesson) {
+    const ex = lesson.exercise;
+    const fb = document.getElementById("exerciseFeedback");
+    const badge = document.getElementById("exerciseBadge");
+
+    function markDone(msg) {
+      completedLessons[lesson.id] = true;
+      saveProgress();
+      fb.className = "exercise-feedback ok";
+      fb.textContent = msg;
+      badge.className = "exercise-badge done";
+      badge.innerHTML = "&#10003; Completed";
+      renderSidebar();
+      const total = getPracticeLessons().length;
+      const done = getPracticeLessons().filter(function (l) { return !!completedLessons[l.id]; }).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const fill = document.querySelector(".progress-fill");
+      const lbl = document.querySelector(".progress-label");
+      if (fill) fill.style.width = pct + "%";
+      if (lbl) lbl.textContent = done + " / " + total + " exercises (" + pct + "%)";
+    }
+
+    document.getElementById("checkExerciseBtn").addEventListener("click", function () {
+      if (ex.mode === "blank") {
+        const inputs = Array.from(document.querySelectorAll(".exercise-blank-input"));
+        const ok = inputs.every(function (inp, i) {
+          return inp.value.trim().toLowerCase() === ex.blanks[i].toLowerCase();
+        });
+        if (ok) {
+          markDone("Correct! Great job practicing " + lesson.sidebarLabel + ".");
+        } else {
+          fb.className = "exercise-feedback err";
+          fb.textContent = "Not quite right yet. Check your spelling or click Show Hint.";
+        }
+      } else {
+        const code = document.getElementById("exerciseCodeInput").value;
+        const tempVfs = Object.assign({}, DEFAULT_VFS);
+        const res = runEngo(code, { vfs: tempVfs, stdin: ["Sabtain", "25"], args: ["alpha", "beta"] });
+        if (!res.ok) {
+          fb.className = "exercise-feedback err";
+          fb.textContent = "Error: " + res.error;
+          return;
+        }
+        if (res.output.trim() === ex.expectedOutput.trim()) {
+          markDone("Correct! Output matched: " + res.output.trim());
+        } else {
+          fb.className = "exercise-feedback err";
+          fb.textContent = "Expected output \"" + ex.expectedOutput + "\", but got \"" + (res.output.trim() || "(empty)") + "\".";
+        }
+      }
+    });
+
+    document.getElementById("hintExerciseBtn").addEventListener("click", function () {
+      fb.className = "exercise-feedback info";
+      fb.textContent = "Hint: " + ex.hint;
+    });
+
+    document.getElementById("solutionExerciseBtn").addEventListener("click", function () {
+      if (ex.mode === "blank") {
+        document.querySelectorAll(".exercise-blank-input").forEach(function (inp, i) {
+          inp.value = ex.blanks[i];
+        });
+      } else {
+        document.getElementById("exerciseCodeInput").value = ex.solution;
+      }
+      fb.className = "exercise-feedback info";
+      fb.textContent = "Solution filled in. Click Check Answer to verify!";
+    });
+
+    const openPg = document.getElementById("openExInPlaygroundBtn");
+    if (openPg) {
+      openPg.addEventListener("click", function () {
+        openTryitModal(document.getElementById("exerciseCodeInput").value);
+      });
+    }
+  }
+
+  function bindQuizEvents() {
+    const selections = {};
+    const container = document.getElementById("quizContainer");
+    container.querySelectorAll(".quiz-opt").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const q = Number(btn.getAttribute("data-q"));
+        const o = Number(btn.getAttribute("data-o"));
+        selections[q] = o;
+        container.querySelectorAll("[data-q=\"" + q + "\"]").forEach(function (b) {
+          b.classList.remove("selected", "correct", "wrong");
+        });
+        btn.classList.add("selected");
+      });
+    });
+
+    document.getElementById("gradeQuizBtn").addEventListener("click", function () {
+      let score = 0;
+      QUIZ_QUESTIONS.forEach(function (item, qIdx) {
+        const picked = selections[qIdx];
+        container.querySelectorAll("[data-q=\"" + qIdx + "\"]").forEach(function (b) {
+          const oIdx = Number(b.getAttribute("data-o"));
+          b.classList.remove("selected", "correct", "wrong");
+          if (oIdx === item.ans) b.classList.add("correct");
+          else if (picked === oIdx) b.classList.add("wrong");
+        });
+        if (picked === item.ans) score++;
+      });
+      const box = document.getElementById("quizResultBox");
+      box.style.display = "block";
+      box.innerHTML = "<strong>Your Score: " + score + " / " + QUIZ_QUESTIONS.length + " (" + Math.round((score / QUIZ_QUESTIONS.length) * 100) + "%)</strong> &mdash; Green shows the right answer for each question.";
+    });
+
+    document.getElementById("resetQuizBtn").addEventListener("click", function () {
+      renderCurrentLesson();
+    });
+  }
+
+  function renderVfsPanel() {
+    const panel = document.getElementById("vfsPanel");
+    const names = Object.keys(virtualFS).sort();
+    panel.innerHTML = "<strong>Virtual Filesystem (for read_file / write_file / use):</strong><br>" +
+      names.map(function (n) {
+        return "<span class=\"vfs-chip\" title=\"" + escapeHtml(virtualFS[n]) + "\">" + escapeHtml(n) + " (" + virtualFS[n].length + "B)</span>";
+      }).join("");
+  }
+
+  function openTryitModal(code) {
+    lastTryitOriginalCode = code;
+    document.getElementById("tryitEditor").value = code;
+    document.getElementById("tryitOutput").className = "tryit-output";
+    document.getElementById("tryitOutput").textContent = "Click \"Run ❯\" to execute your Engo program.";
+    document.getElementById("tryitStatus").textContent = "Ready";
+    renderVfsPanel();
+    document.getElementById("tryitModal").classList.add("open");
+    executeTryit();
+  }
+
+  function executeTryit() {
+    const code = document.getElementById("tryitEditor").value;
+    const stdinRaw = document.getElementById("tryitStdin").value;
+    const argsRaw = document.getElementById("tryitArgs").value.trim();
+    const stdin = stdinRaw ? stdinRaw.split("|") : [];
+    const args = argsRaw ? argsRaw.split(/\s+/) : [];
+
+    const t0 = performance.now();
+    const res = runEngo(code, { vfs: virtualFS, stdin: stdin, args: args });
+    const ms = (performance.now() - t0).toFixed(1);
+
+    const outEl = document.getElementById("tryitOutput");
+    const statusEl = document.getElementById("tryitStatus");
+    if (res.ok) {
+      outEl.className = "tryit-output";
+      outEl.textContent = res.output !== "" ? res.output : "(Program finished with no output)";
+      statusEl.textContent = "OK (" + ms + " ms)";
+    } else {
+      outEl.className = "tryit-output has-error";
+      outEl.textContent = (res.output ? res.output + "\n\n" : "") + res.error;
+      statusEl.textContent = "Error (" + ms + " ms)";
+    }
+    renderVfsPanel();
+  }
+
+  function navigateTo(id) {
+    if (!LESSONS.some(function (l) { return l.id === id; })) return;
+    currentLessonId = id;
+    closeMobileSidebar();
+    renderCurrentLesson();
+  }
+
+  function closeMobileSidebar() {
+    document.getElementById("sidebarNav").classList.remove("open");
+    document.getElementById("sidebarBackdrop").classList.remove("open");
+  }
+
+  document.body.addEventListener("click", function (e) {
+    const jump = e.target.closest("[data-jump]");
+    if (jump && !jump.disabled) {
+      navigateTo(jump.getAttribute("data-jump"));
+    }
+  });
+
+  document.getElementById("brandHomeBtn").addEventListener("click", function () { navigateTo("home"); });
+
+  document.getElementById("menuToggleBtn").addEventListener("click", function () {
+    document.getElementById("sidebarNav").classList.toggle("open");
+    document.getElementById("sidebarBackdrop").classList.toggle("open");
+  });
+  document.getElementById("sidebarBackdrop").addEventListener("click", closeMobileSidebar);
+
+  document.getElementById("openPlaygroundTopBtn").addEventListener("click", function () {
+    openTryitModal("use \"math\".\n\ncreate variable named radius set to 5.\ncreate variable named area set to call math.pi times call math.pow with radius and 2.\nshow \"Circle area: \" plus call math.format with area and 2.");
+  });
+  document.getElementById("closeTryitBtn").addEventListener("click", function () {
+    document.getElementById("tryitModal").classList.remove("open");
+  });
+  document.getElementById("runTryitBtn").addEventListener("click", executeTryit);
+  document.getElementById("resetTryitBtn").addEventListener("click", function () {
+    document.getElementById("tryitEditor").value = lastTryitOriginalCode;
+    executeTryit();
+  });
+  document.getElementById("clearVfsBtn").addEventListener("click", function () {
+    virtualFS = Object.assign({}, DEFAULT_VFS);
+    renderVfsPanel();
+  });
+  document.getElementById("tryitModal").addEventListener("click", function (e) {
+    if (e.target === document.getElementById("tryitModal")) {
+      document.getElementById("tryitModal").classList.remove("open");
+    }
+  });
+
+  const searchInput = document.getElementById("globalSearchInput");
+  const searchDrop = document.getElementById("searchDropdown");
+  searchInput.addEventListener("input", function () {
+    const q = searchInput.value.toLowerCase().trim();
+    if (!q) { searchDrop.classList.remove("open"); return; }
+    const hits = [];
+    LESSONS.forEach(function (l) {
+      if (l.title.toLowerCase().includes(q) || l.sidebarLabel.toLowerCase().includes(q) || l.section.toLowerCase().includes(q)) {
+        hits.push({ title: l.sidebarLabel, sub: l.section, id: l.id });
+      }
+    });
+    ALL_BUILTINS.forEach(function (b) {
+      if (b.name.toLowerCase().includes(q) || b.desc.toLowerCase().includes(q)) {
+        hits.push({ title: b.name, sub: "Built-in (" + b.mod + ")", id: "reference" });
+      }
+    });
+    const top = hits.slice(0, 10);
+    if (!top.length) {
+      searchDrop.innerHTML = "<div class=\"search-item\">No matching topics found.</div>";
+    } else {
+      searchDrop.innerHTML = top.map(function (h) {
+        return "<button class=\"search-item\" data-search-jump=\"" + h.id + "\"><strong>" + escapeHtml(h.title) + "</strong><span class=\"search-item-sub\">" + escapeHtml(h.sub) + "</span></button>";
+      }).join("");
+    }
+    searchDrop.classList.add("open");
+  });
+  searchDrop.addEventListener("click", function (e) {
+    const btn = e.target.closest("[data-search-jump]");
+    if (btn) {
+      navigateTo(btn.getAttribute("data-search-jump"));
+      searchInput.value = "";
+      searchDrop.classList.remove("open");
+    }
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".topbar-search")) searchDrop.classList.remove("open");
+  });
+
+  renderCurrentLesson();
+})();
+</script>
+</body>
+</html>
