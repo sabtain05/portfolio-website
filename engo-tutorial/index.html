@@ -888,7 +888,7 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
 @media (max-width: 960px) {
   .menu-toggle { display: inline-flex; }
   .top-nav-links { display: none; }
-  .ext-pill { display: none; }
+  .ext-pill { padding: 5px 9px; font-size: 12px; }
   .sidebar {
     transform: translateX(-100%);
     transition: transform 0.2s ease;
@@ -958,7 +958,6 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
         <span class="tryit-title">Engo — Try it Yourself</span>
         <button class="btn-run-code" id="runTryitBtn">Run &#10095;</button>
         <button class="btn-try-sec" id="resetTryitBtn">Reset</button>
-        <button class="btn-try-sec" id="clearVfsBtn">Reset Virtual Files</button>
       </div>
       <button class="btn-try-sec" id="closeTryitBtn">&#10005; Close</button>
     </div>
@@ -969,16 +968,6 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
           <span>Use <code>call fn with a and b.</code> syntax</span>
         </div>
         <textarea class="tryit-editor" id="tryitEditor" spellcheck="false"></textarea>
-        <div class="tryit-io-bar">
-          <div class="io-field">
-            <label for="tryitStdin">Stdin lines (separate with | for ask / sys.read_line)</label>
-            <input type="text" id="tryitStdin" value="Sabtain|25" placeholder="e.g. Alice|42">
-          </div>
-          <div class="io-field">
-            <label for="tryitArgs">CLI Args (space-separated for sys.args)</label>
-            <input type="text" id="tryitArgs" value="alpha beta" placeholder="e.g. --port 8080">
-          </div>
-        </div>
       </div>
       <div class="tryit-pane">
         <div class="pane-bar">
@@ -986,7 +975,6 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
           <span id="tryitStatus">Ready</span>
         </div>
         <div class="tryit-output" id="tryitOutput">Click "Run ❯" to execute your Engo program.</div>
-        <div class="vfs-panel" id="vfsPanel"></div>
       </div>
     </div>
   </div>
@@ -2779,7 +2767,6 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
             <tr><td><code class="inline">file_exists</code></td><td><code class="inline">call file_exists with path.</code></td><td>Returns <code class="inline">true</code> or <code class="inline">false</code></td></tr>
           </tbody>
         </table></div>
-        <div class="tip-box"><strong>Live Playground VFS:</strong> The Try it Yourself editor includes an in-memory virtual filesystem preloaded with <code class="inline">notes.txt</code> and <code class="inline">data.txt</code> so you can practice File I/O right in your browser!</div>
       `,
       examples: [
         {
@@ -3415,7 +3402,7 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
         <div class="home-card">
           <div>
             <h3>File Handling</h3>
-            <p>Read, write, append, and verify files safely with Engo's IOPolicy and live virtual filesystem.</p>
+            <p>Read, write, append, and verify files safely with Engo's IOPolicy.</p>
           </div>
           <button data-jump="file-intro">File Handling &raquo;</button>
         </div>
@@ -3741,32 +3728,20 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
     });
   }
 
-  function renderVfsPanel() {
-    const panel = document.getElementById("vfsPanel");
-    const names = Object.keys(virtualFS).sort();
-    panel.innerHTML = "<strong>Virtual Filesystem (for read_file / write_file / use):</strong><br>" +
-      names.map(function (n) {
-        return "<span class=\"vfs-chip\" title=\"" + escapeHtml(virtualFS[n]) + "\">" + escapeHtml(n) + " (" + virtualFS[n].length + "B)</span>";
-      }).join("");
-  }
-
   function openTryitModal(code) {
     lastTryitOriginalCode = code;
     document.getElementById("tryitEditor").value = code;
     document.getElementById("tryitOutput").className = "tryit-output";
     document.getElementById("tryitOutput").textContent = "Click \"Run ❯\" to execute your Engo program.";
     document.getElementById("tryitStatus").textContent = "Ready";
-    renderVfsPanel();
     document.getElementById("tryitModal").classList.add("open");
     executeTryit();
   }
 
   function executeTryit() {
     const code = document.getElementById("tryitEditor").value;
-    const stdinRaw = document.getElementById("tryitStdin").value;
-    const argsRaw = document.getElementById("tryitArgs").value.trim();
-    const stdin = stdinRaw ? stdinRaw.split("|") : [];
-    const args = argsRaw ? argsRaw.split(/\s+/) : [];
+    const stdin = ["Alice", "22"];
+    const args = ["alpha", "beta"];
 
     const t0 = performance.now();
     const res = runEngo(code, { vfs: virtualFS, stdin: stdin, args: args });
@@ -3783,7 +3758,6 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
       outEl.textContent = (res.output ? res.output + "\n\n" : "") + res.error;
       statusEl.textContent = "Error (" + ms + " ms)";
     }
-    renderVfsPanel();
   }
 
   function navigateTo(id) {
@@ -3823,10 +3797,6 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
   document.getElementById("resetTryitBtn").addEventListener("click", function () {
     document.getElementById("tryitEditor").value = lastTryitOriginalCode;
     executeTryit();
-  });
-  document.getElementById("clearVfsBtn").addEventListener("click", function () {
-    virtualFS = Object.assign({}, DEFAULT_VFS);
-    renderVfsPanel();
   });
   document.getElementById("tryitModal").addEventListener("click", function (e) {
     if (e.target === document.getElementById("tryitModal")) {
