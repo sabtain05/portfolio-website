@@ -3569,7 +3569,9 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
     bindLessonButtons(lesson);
     renderSubnav();
     renderSidebar();
-    window.scrollTo({ top: 0, behavior: "instant" });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    window.scrollTo(0, 0);
   }
 
   function copyText(text, btn) {
