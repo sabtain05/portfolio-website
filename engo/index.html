@@ -292,7 +292,7 @@ res, err := prog.Run(opts)</code></pre>
     <ul>
       <li><strong>Execution:</strong> <code>engo.RunSandboxed</code>, <code>engo.Run</code>, <code>engo.RunFile</code></li>
       <li><strong>Reusable Bytecode:</strong> <code>engo.Compile</code> and <code>Program.Run</code></li>
-      <li><strong>Validation &amp; Sandboxing:</strong> <code>engo.Check</code>, <code>engo.DefaultSandboxOptions()</code>, and <code>engo.ExitCode</code></li>
+      <li><strong>Validation &amp; Sandboxing:</strong> <code>engo.Check</code>, <code>engo.DefaultSandboxOptions()</code> (includes a 1 MiB <code>MaxOutputBytes</code> output cap with incremental streaming to custom <code>Stdout</code> writers), and <code>engo.ExitCode</code></li>
     </ul>
   </section>
 
@@ -342,7 +342,7 @@ res, err := prog.Run(opts)</code></pre>
         <tbody>
           <tr><td><strong>number (whole)</strong></td><td><code>42</code>, <code>-7</code></td><td>64-bit signed integer; overflow raises a runtime error instead of wrapping</td></tr>
           <tr><td><strong>number (decimal)</strong></td><td><code>3.14</code>, <code>0.5</code></td><td>IEEE 754 float64; displayed with a decimal point (e.g. <code>10.0</code>)</td></tr>
-          <tr><td><strong>text</strong></td><td><code>"hello"</code></td><td>Escapes: <code>\n</code>, <code>\t</code>, <code>\r</code>, <code>\"</code>, <code>\\</code>; 0-indexed by Unicode character</td></tr>
+          <tr><td><strong>text</strong></td><td><code>"hello"</code></td><td>Escapes: <code>\n</code>, <code>\t</code>, <code>\r</code>, <code>\"</code>, <code>\\</code>; 0-indexed by Unicode character; multiline literals preserve exact whitespace and newlines under <code>engo fmt</code></td></tr>
           <tr><td><strong>boolean</strong></td><td><code>true</code>, <code>false</code></td><td>Logical truth values</td></tr>
           <tr><td><strong>list</strong></td><td><code>[1, 2, 3]</code>, <code>[]</code></td><td>Mutable, 0-indexed; <code>plus</code> / <code>+</code> concatenates two lists</td></tr>
           <tr><td><strong>map</strong></td><td><code>{"a": 1, "b": 2}</code>, <code>{}</code></td><td>Mutable; keys may be text, whole numbers, or booleans; displayed in sorted key order</td></tr>
@@ -410,7 +410,7 @@ res, err := prog.Run(opts)</code></pre>
       <li><code>use "math".</code>, <code>use "text".</code>, <code>use "time".</code>, and <code>use "sys".</code> declare standard library modules.</li>
       <li><code>use "helpers.eng".</code> loads a local Engo file relative to the current file into scope, enforced by the active sandbox <code>IOPolicy</code>.</li>
       <li><code>use "helpers.eng" as h.</code> namespaces imported functions under <code>h.&lt;name&gt;</code>.</li>
-      <li>Circular imports are detected and rejected; importing the same file twice loads it once.</li>
+      <li>Circular imports are detected and rejected; importing the same file twice loads it once. Runtime stack traces preserve imported module file paths, including inside standalone bundles.</li>
     </ul>
   </section>
 
@@ -441,11 +441,11 @@ res, err := prog.Run(opts)</code></pre>
 
   <section id="security">
     <h2>Error Handling &amp; Sandbox Security</h2>
-    <p>Runtime errors include line numbers and call stack traces. Ordinary errors (<code>raise</code>, division by zero, bounds errors, missing files) can be caught with <code>try. ... on error as err. ... end try.</code>.</p>
+    <p>Runtime errors include line numbers, imported module file paths, and full call stack traces. Ordinary errors (<code>raise</code>, division by zero, bounds errors, missing files) can be caught with <code>try. ... on error as err. ... end try.</code>.</p>
     <pre><code>engo run --max-steps 100000 --timeout 2s --max-collection 10000 --max-text 1048576 --no-io script.eng
 engo run --allow-dir ./workspace --max-file-size 1048576 script.eng</code></pre>
     <ul>
-      <li><strong>Uncatchable limits:</strong> <code>--max-steps</code>, <code>--timeout</code> (also interrupts <code>time.sleep</code>), <code>--max-collection</code>, <code>--max-text</code> (default: 10 MiB), stack/call-depth overflow, and file I/O security policy violations cannot be caught by <code>try ... on error</code>.</li>
+      <li><strong>Uncatchable limits:</strong> <code>--max-steps</code>, <code>--timeout</code> (also interrupts <code>time.sleep</code>), <code>--max-collection</code>, <code>--max-text</code> (default: 10 MiB), <code>MaxOutputBytes</code> (default: 1 MiB in <code>pkg/engo</code> sandboxed runs), stack/call-depth overflow, and file I/O security policy violations cannot be caught by <code>try ... on error</code>.</li>
       <li><strong><code>--no-io</code>:</strong> Disables <code>read_file</code>, <code>write_file</code>, <code>append_file</code>, <code>file_exists</code>, local file <code>use</code> imports (stdlib modules remain allowed), and <code>sys.env</code>.</li>
       <li><strong><code>--allow-dir DIR</code>:</strong> Resolves symlinks (including parent paths for new files and dangling symlinks) and blocks any access outside <code>DIR</code>.</li>
       <li><strong><code>--max-file-size BYTES</code>:</strong> Caps file read, write, and append size (default: 10 MiB). Empty paths, null bytes, and reading directories are always rejected.</li>
@@ -459,9 +459,10 @@ engo run --allow-dir ./workspace --max-file-size 1048576 script.eng</code></pre>
         <h3>Built-in Language Server (<code>engo lsp</code>)</h3>
         <ul>
           <li>Zero-dependency JSON-RPC 2.0 LSP server built directly into the <code>engo</code> binary</li>
-          <li>Real-time compiler diagnostics as you type</li>
-          <li>Hover documentation for all 49 builtins and user-defined symbols</li>
-          <li>Autocomplete, go-to-definition, and document outline symbols</li>
+          <li>Structured UTF-16 diagnostic spans for syntax, loader, and compiler errors</li>
+          <li>AST-backed, scope-aware symbols with last-valid caching across temporary edits</li>
+          <li>Contextual completion filtering and deterministic ranking (including <code>math</code>, <code>text</code>, <code>time</code>, and <code>sys</code> members)</li>
+          <li>Cross-module go-to-definition across relative, nested, aliased, and unaliased imports, plus hover docs for all 49 builtins and document outline symbols</li>
         </ul>
       </div>
       <div class="card">
@@ -500,7 +501,7 @@ engo run --allow-dir ./workspace --max-file-size 1048576 script.eng</code></pre>
         raise "expected 4".
     end check.
 end define.</code></pre>
-    <p>Run all test suites in a directory with <code>engo test .</code>. See the real-world dogfooding suites in <code>examples/rules_engine</code>, <code>examples/csv_analyzer</code>, and <code>examples/algorithms</code> for complete examples.</p>
+    <p>Run all test suites in a directory with <code>engo test .</code>, or filter tests by regex with <code>engo test . -run '^test_addition$'</code>. See the real-world dogfooding suites in <code>examples/rules_engine</code>, <code>examples/csv_analyzer</code>, and <code>examples/algorithms</code> for complete examples.</p>
   </section>
 
   <section id="cli">
@@ -513,12 +514,12 @@ end define.</code></pre>
         <tbody>
           <tr><td><code>engo repl</code></td><td>Start the interactive shell</td></tr>
           <tr><td><code>engo run [flags] [file.eng] [args]</code></td><td>Execute a program (default: <code>main.eng</code>)</td></tr>
-          <tr><td><code>engo fmt [-w|-c] &lt;file.eng&gt;...</code></td><td>Format source code (<code>-w</code> writes in place, <code>-c</code> checks only)</td></tr>
+          <tr><td><code>engo fmt [-w|-c] &lt;file.eng&gt;...</code></td><td>Format source code (<code>-w</code> writes in place, <code>-c</code> checks only; preserves multiline string literals)</td></tr>
           <tr><td><code>engo check [file.eng]</code></td><td>Validate syntax, imports, and bytecode without running</td></tr>
-          <tr><td><code>engo test [path]</code></td><td>Discover <code>*_test.eng</code> files and run <code>test_*</code> functions</td></tr>
+          <tr><td><code>engo test [path] [-run pattern]</code></td><td>Discover <code>*_test.eng</code> files and run matching <code>test_*</code> functions</td></tr>
           <tr><td><code>engo build [file.eng] [-o out]</code></td><td>Bundle compiled bytecode and VM into one standalone executable</td></tr>
           <tr><td><code>engo lsp</code></td><td>Start the built-in JSON-RPC 2.0 Language Server over stdio</td></tr>
-          <tr><td><code>engo version</code></td><td>Print the installed Engo version</td></tr>
+          <tr><td><code>engo version</code></td><td>Print the installed Engo version (shared with <code>engo lsp</code>)</td></tr>
         </tbody>
       </table>
     </div>
