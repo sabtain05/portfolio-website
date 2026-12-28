@@ -955,8 +955,9 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
   <div class="tryit-modal">
     <div class="tryit-header">
       <div class="tryit-header-left">
-        <span class="tryit-title">Engo — Try it Yourself</span>
+        <span class="tryit-title">Engo — Try it Yourself (Go VM · WASM)</span>
         <button class="btn-run-code" id="runTryitBtn">Run &#10095;</button>
+        <button class="btn-try-sec" id="formatTryitBtn">Format</button>
         <button class="btn-try-sec" id="resetTryitBtn">Reset</button>
       </div>
       <button class="btn-try-sec" id="closeTryitBtn">&#10005; Close</button>
@@ -965,21 +966,22 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
       <div class="tryit-pane">
         <div class="pane-bar">
           <span>main.eng</span>
-          <span>Use <code>call fn with a and b.</code> syntax</span>
+          <span>Powered by real Go VM (WebAssembly)</span>
         </div>
         <textarea class="tryit-editor" id="tryitEditor" spellcheck="false"></textarea>
       </div>
       <div class="tryit-pane">
         <div class="pane-bar">
           <span>Output</span>
-          <span id="tryitStatus">Ready</span>
+          <span id="tryitStatus">Loading Go VM...</span>
         </div>
-        <div class="tryit-output" id="tryitOutput">Click "Run ❯" to execute your Engo program.</div>
+        <div class="tryit-output" id="tryitOutput">Loading Engo WebAssembly runtime...</div>
       </div>
     </div>
   </div>
 </div>
 
+<script src="wasm_exec.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1073,1068 +1075,95 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
     }).join("\n");
   }
 
-  function formatEngoVal(v, nested) {
-    if (v === null || v === undefined) return "nothing";
-    if (typeof v === "boolean") return v ? "true" : "false";
-    if (typeof v === "number") return String(v);
-    if (typeof v === "string") return nested ? "\"" + v.replace(/\\/g, "\\\\").replace(/"/g, "\\\"") + "\"" : v;
-    if (Array.isArray(v)) {
-      return "[" + v.map(function (x) { return formatEngoVal(x, true); }).join(", ") + "]";
-    }
-    if (v && v.__engoMap) {
-      const ks = Object.keys(v.entries).sort();
-      return "{" + ks.map(function (k) {
-        const entry = v.entries[k];
-        return formatEngoVal(entry.key, true) + ": " + formatEngoVal(entry.val, true);
-      }).join(", ") + "}";
-    }
-    return String(v);
-  }
+  let wasmReadyPromise = null;
 
-  function isTruthy(v) {
-    if (v === null || v === undefined || v === false || v === 0 || v === "") return false;
-    if (Array.isArray(v)) return v.length > 0;
-    if (v && v.__engoMap) return Object.keys(v.entries).length > 0;
-    return true;
-  }
-
-  function deepEqual(a, b) {
-    if (a === b) return true;
-    if (typeof a === "number" && typeof b === "number") return a === b;
-    if (Array.isArray(a) && Array.isArray(b)) {
-      if (a.length !== b.length) return false;
-      for (let i = 0; i < a.length; i++) if (!deepEqual(a[i], b[i])) return false;
-      return true;
-    }
-    if (a && a.__engoMap && b && b.__engoMap) {
-      const ka = Object.keys(a.entries).sort();
-      const kb = Object.keys(b.entries).sort();
-      if (ka.length !== kb.length) return false;
-      for (let i = 0; i < ka.length; i++) {
-        if (ka[i] !== kb[i]) return false;
-        if (!deepEqual(a.entries[ka[i]].val, b.entries[kb[i]].val)) return false;
+  function ensureWasmReady() {
+    if (window.EngoWasm) return Promise.resolve(window.EngoWasm);
+    if (wasmReadyPromise) return wasmReadyPromise;
+    wasmReadyPromise = new Promise(function (resolve, reject) {
+      if (typeof Go === "undefined") {
+        reject(new Error("Go WebAssembly runtime (wasm_exec.js) failed to load."));
+        return;
       }
-      return true;
-    }
-    return false;
-  }
-
-  function mapKeyId(k) {
-    if (typeof k === "string") return "s:" + k;
-    if (typeof k === "number" && Number.isInteger(k)) return "n:" + k;
-    if (typeof k === "boolean") return "b:" + k;
-    throw new Error("runtime error: map keys must be text, whole number, or boolean");
-  }
-
-  function makeEngoMap(pairs) {
-    const m = { __engoMap: true, entries: {} };
-    if (pairs) {
-      for (let i = 0; i < pairs.length; i++) {
-        const id = mapKeyId(pairs[i][0]);
-        m.entries[id] = { key: pairs[i][0], val: pairs[i][1] };
-      }
-    }
-    return m;
-  }
-
-  function tokenizeEngo(src) {
-    const tokens = [];
-    let i = 0;
-    let line = 1;
-    while (i < src.length) {
-      const ch = src[i];
-      if (ch === " " || ch === "\t" || ch === "\r") { i++; continue; }
-      if (ch === "\n") { line++; i++; continue; }
-      if (ch === "#") {
-        while (i < src.length && src[i] !== "\n") i++;
-        continue;
-      }
-      if (ch === "\"") {
-        let s = "";
-        i++;
-        let closed = false;
-        while (i < src.length) {
-          if (src[i] === "\\") {
-            i++;
-            if (i >= src.length) break;
-            const esc = src[i];
-            if (esc === "n") s += "\n";
-            else if (esc === "t") s += "\t";
-            else if (esc === "r") s += "\r";
-            else if (esc === "\"") s += "\"";
-            else if (esc === "\\") s += "\\";
-            else s += esc;
-            i++;
-          } else if (src[i] === "\"") {
-            closed = true;
-            i++;
-            break;
-          } else {
-            if (src[i] === "\n") line++;
-            s += src[i];
-            i++;
-          }
-        }
-        if (!closed) throw new Error("line " + line + ": unterminated text literal");
-        tokens.push({ type: "STR", val: s, line: line });
-        continue;
-      }
-      if (ch === ".") {
-        const next = i + 1 < src.length ? src[i + 1] : "";
-        if (next === "" || next === " " || next === "\t" || next === "\r" || next === "\n" || next === "#") {
-          tokens.push({ type: "DOT", val: ".", line: line });
-          i++;
-          continue;
-        }
-        tokens.push({ type: "MEMBER_DOT", val: ".", line: line });
-        i++;
-        continue;
-      }
-      if (/[0-9]/.test(ch)) {
-        let num = "";
-        let hasDot = false;
-        while (i < src.length && /[0-9]/.test(src[i])) { num += src[i]; i++; }
-        if (i + 1 < src.length && src[i] === "." && /[0-9]/.test(src[i + 1])) {
-          hasDot = true;
-          num += ".";
-          i++;
-          while (i < src.length && /[0-9]/.test(src[i])) { num += src[i]; i++; }
-        }
-        tokens.push({ type: "NUM", val: Number(num), isFloat: hasDot, line: line });
-        continue;
-      }
-      const two = src.slice(i, i + 2);
-      if (two === "==" || two === "!=" || two === ">=" || two === "<=") {
-        tokens.push({ type: "SYM", val: two, line: line });
-        i += 2;
-        continue;
-      }
-      if ("+-*/%><()[],:{}".indexOf(ch) !== -1) {
-        tokens.push({ type: "SYM", val: ch, line: line });
-        i++;
-        continue;
-      }
-      if (/[a-zA-Z_]/.test(ch)) {
-        let id = "";
-        while (i < src.length && /[a-zA-Z0-9_]/.test(src[i])) { id += src[i]; i++; }
-        tokens.push({ type: "WORD", val: id, lower: id.toLowerCase(), line: line });
-        continue;
-      }
-      throw new Error("line " + line + ": unexpected character '" + ch + "'");
-    }
-    tokens.push({ type: "EOF", val: "", line: line });
-    return tokens;
-  }
-
-  function parseEngo(tokens) {
-    let pos = 0;
-
-    function peek(offset) {
-      const idx = pos + (offset || 0);
-      return idx < tokens.length ? tokens[idx] : tokens[tokens.length - 1];
-    }
-    function next() { return tokens[pos++]; }
-    function matchWord(w) {
-      if (peek().type === "WORD" && peek().lower === w) { pos++; return true; }
-      return false;
-    }
-    function matchPhrase(words) {
-      for (let k = 0; k < words.length; k++) {
-        const t = peek(k);
-        if (t.type !== "WORD" || t.lower !== words[k]) return false;
-      }
-      pos += words.length;
-      return true;
-    }
-    function peekPhrase(words) {
-      for (let k = 0; k < words.length; k++) {
-        const t = peek(k);
-        if (t.type !== "WORD" || t.lower !== words[k]) return false;
-      }
-      return true;
-    }
-    function expectDot() {
-      if (peek().type === "DOT") { pos++; return; }
-      throw new Error("line " + peek().line + ": expected '.' at end of statement, got '" + peek().val + "'");
-    }
-
-    function parseBlock(stopCheckers) {
-      const stmts = [];
-      while (peek().type !== "EOF") {
-        let stopped = false;
-        for (let k = 0; k < stopCheckers.length; k++) {
-          if (stopCheckers[k]()) { stopped = true; break; }
-        }
-        if (stopped) break;
-        stmts.push(parseStatement());
-      }
-      return stmts;
-    }
-
-    function isEndBlock(word) {
-      return function () {
-        if (peekPhrase(["end", word])) return true;
-        if (word !== "try_body" && peekPhrase(["stop", "here"])) return true;
-        return false;
+      const go = new Go();
+      window.__engoWasmReady = function (api) {
+        resolve(api);
       };
-    }
-
-    function consumeEndBlock(word) {
-      if (matchPhrase(["end", word])) { expectDot(); return; }
-      if (matchPhrase(["stop", "here"])) { expectDot(); return; }
-      throw new Error("line " + peek().line + ": expected 'end " + word + ".'");
-    }
-
-    function parseStatement() {
-      if (peek().type === "WORD" && peek().lower === "please") pos++;
-
-      if (matchPhrase(["create", "variable"]) || matchPhrase(["make", "dynamic", "field"])) {
-        if (peek().type === "WORD" && (peek().lower === "named" || peek().lower === "called")) pos++;
-        const nameTok = next();
-        if (nameTok.type !== "WORD") throw new Error("line " + nameTok.line + ": expected variable name");
-        let init = null;
-        if (matchPhrase(["set", "to"]) || matchPhrase(["is", "now"])) {
-          init = parseExpr();
+      const loadInstance = function () {
+        if (WebAssembly.instantiateStreaming) {
+          return WebAssembly.instantiateStreaming(fetch("engo.wasm"), go.importObject).catch(function () {
+            return fetch("engo.wasm").then(function (resp) {
+              if (!resp.ok) throw new Error("Failed to fetch engo.wasm (HTTP " + resp.status + ")");
+              return resp.arrayBuffer();
+            }).then(function (bytes) {
+              return WebAssembly.instantiate(bytes, go.importObject);
+            });
+          });
         }
-        expectDot();
-        return { kind: "decl", name: nameTok.val, init: init, line: nameTok.line };
-      }
-
-      if (matchWord("show")) {
-        const expr = parseExpr();
-        expectDot();
-        return { kind: "show", expr: expr };
-      }
-
-      if (matchWord("use")) {
-        const pathTok = next();
-        if (pathTok.type !== "STR") throw new Error("line " + pathTok.line + ": expected module string after 'use'");
-        let alias = null;
-        if (matchWord("as")) {
-          const aTok = next();
-          if (aTok.type !== "WORD") throw new Error("line " + aTok.line + ": expected alias name after 'as'");
-          alias = aTok.val;
-        }
-        expectDot();
-        return { kind: "use", path: pathTok.val, alias: alias, line: pathTok.line };
-      }
-
-      if (matchPhrase(["check", "if"]) || matchPhrase(["in", "case", "that"])) {
-        const branches = [];
-        const cond = parseExpr();
-        expectDot();
-        const body = parseBlock([
-          function () { return peekPhrase(["otherwise", "check", "if"]); },
-          function () { return peek().type === "WORD" && peek().lower === "otherwise"; },
-          isEndBlock("check")
-        ]);
-        branches.push({ cond: cond, body: body });
-        while (matchPhrase(["otherwise", "check", "if"])) {
-          const c2 = parseExpr();
-          expectDot();
-          const b2 = parseBlock([
-            function () { return peekPhrase(["otherwise", "check", "if"]); },
-            function () { return peek().type === "WORD" && peek().lower === "otherwise"; },
-            isEndBlock("check")
-          ]);
-          branches.push({ cond: c2, body: b2 });
-        }
-        let elseBody = null;
-        if (matchWord("otherwise")) {
-          expectDot();
-          elseBody = parseBlock([isEndBlock("check")]);
-        }
-        consumeEndBlock("check");
-        return { kind: "if", branches: branches, elseBody: elseBody };
-      }
-
-      if (matchPhrase(["repeat", "while"])) {
-        const cond = parseExpr();
-        expectDot();
-        const body = parseBlock([isEndBlock("repeat")]);
-        consumeEndBlock("repeat");
-        return { kind: "while", cond: cond, until: false, body: body };
-      }
-
-      if (matchPhrase(["repeat", "until"])) {
-        const cond = parseExpr();
-        expectDot();
-        const body = parseBlock([isEndBlock("repeat")]);
-        consumeEndBlock("repeat");
-        return { kind: "while", cond: cond, until: true, body: body };
-      }
-
-      if (matchPhrase(["for", "each"])) {
-        const varTok = next();
-        if (varTok.type !== "WORD") throw new Error("line " + varTok.line + ": expected loop variable name");
-        if (!matchWord("in")) throw new Error("line " + peek().line + ": expected 'in' in for each loop");
-        const col = parseExpr();
-        expectDot();
-        const body = parseBlock([isEndBlock("each")]);
-        consumeEndBlock("each");
-        return { kind: "foreach", varName: varTok.val, col: col, body: body };
-      }
-
-      if (matchWord("define")) {
-        const fnTok = next();
-        if (fnTok.type !== "WORD") throw new Error("line " + fnTok.line + ": expected function name");
-        const params = [];
-        if (matchWord("with")) {
-          const p0 = next();
-          if (p0.type !== "WORD") throw new Error("line " + p0.line + ": expected parameter name");
-          params.push(p0.val);
-          while (matchWord("and")) {
-            const pk = next();
-            if (pk.type !== "WORD") throw new Error("line " + pk.line + ": expected parameter name after 'and'");
-            params.push(pk.val);
-          }
-        }
-        expectDot();
-        const body = parseBlock([isEndBlock("define")]);
-        consumeEndBlock("define");
-        return { kind: "define", name: fnTok.val, params: params, body: body };
-      }
-
-      if (matchPhrase(["give", "back"])) {
-        let val = null;
-        if (peek().type !== "DOT") val = parseExpr();
-        expectDot();
-        return { kind: "return", val: val };
-      }
-
-      if (matchWord("try")) {
-        expectDot();
-        const tryBody = parseBlock([
-          function () { return peekPhrase(["on", "error"]); }
-        ]);
-        if (!matchPhrase(["on", "error"])) throw new Error("line " + peek().line + ": expected 'on error'");
-        let errName = null;
-        if (matchWord("as")) {
-          const eTok = next();
-          if (eTok.type !== "WORD") throw new Error("line " + eTok.line + ": expected error variable name");
-          errName = eTok.val;
-        }
-        expectDot();
-        const catchBody = parseBlock([isEndBlock("try")]);
-        consumeEndBlock("try");
-        return { kind: "try", tryBody: tryBody, errName: errName, catchBody: catchBody };
-      }
-
-      if (matchWord("raise")) {
-        const expr = parseExpr();
-        expectDot();
-        return { kind: "raise", expr: expr };
-      }
-
-      if (peek().type === "WORD" && peek().lower === "call") {
-        const callExpr = parseCallExpr();
-        expectDot();
-        return { kind: "exprStmt", expr: callExpr };
-      }
-
-      if (peek().type === "WORD") {
-        const save = pos;
-        const target = parseTarget();
-        if (matchPhrase(["is", "now"]) || matchPhrase(["set", "to"])) {
-          const val = parseExpr();
-          expectDot();
-          return { kind: "assign", target: target, val: val };
-        }
-        pos = save;
-      }
-
-      const expr = parseExpr();
-      expectDot();
-      return { kind: "exprStmt", expr: expr };
-    }
-
-    function parseTarget() {
-      const id = next();
-      let node = { kind: "ident", name: id.val, line: id.line };
-      while (peek().type === "SYM" && peek().val === "[") {
-        pos++;
-        const idx = parseExpr();
-        if (!(peek().type === "SYM" && peek().val === "]")) throw new Error("line " + peek().line + ": expected ']'");
-        pos++;
-        node = { kind: "index", obj: node, idx: idx, line: id.line };
-      }
-      return node;
-    }
-
-    function parseCallExpr() {
-      const cTok = next();
-      const first = next();
-      if (first.type !== "WORD") throw new Error("line " + first.line + ": expected function name after 'call'");
-      let mod = null;
-      let fn = first.val;
-      if (peek().type === "MEMBER_DOT") {
-        pos++;
-        const second = next();
-        if (second.type !== "WORD") throw new Error("line " + second.line + ": expected function name after '.'");
-        mod = fn;
-        fn = second.val;
-      }
-      const args = [];
-      if (matchWord("with")) {
-        args.push(parseCallArg());
-        while (matchWord("and")) {
-          args.push(parseCallArg());
-        }
-      }
-      return { kind: "call", mod: mod, fn: fn, args: args, line: cTok.line };
-    }
-
-    function parseCallArg() {
-      return parseComparison();
-    }
-
-    function parseExpr() { return parseOr(); }
-
-    function parseOr() {
-      let left = parseAnd();
-      while (matchWord("or")) {
-        left = { kind: "bin", op: "or", left: left, right: parseAnd() };
-      }
-      return left;
-    }
-
-    function parseAnd() {
-      let left = parseNot();
-      while (matchWord("and")) {
-        left = { kind: "bin", op: "and", left: left, right: parseNot() };
-      }
-      return left;
-    }
-
-    function parseNot() {
-      if (matchWord("not")) {
-        return { kind: "unary", op: "not", expr: parseNot() };
-      }
-      return parseComparison();
-    }
-
-    function parseComparison() {
-      let left = parseAdd();
-      while (true) {
-        let op = null;
-        if (matchWord("equals") || (peek().type === "SYM" && peek().val === "==" && ++pos)) op = "==";
-        else if (matchPhrase(["is", "not", "equal", "to"]) || (peek().type === "SYM" && peek().val === "!=" && ++pos)) op = "!=";
-        else if (matchPhrase(["is", "greater", "than"]) || (peek().type === "SYM" && peek().val === ">" && ++pos)) op = ">";
-        else if (matchPhrase(["is", "less", "than"]) || (peek().type === "SYM" && peek().val === "<" && ++pos)) op = "<";
-        else if (matchPhrase(["is", "at", "least"]) || (peek().type === "SYM" && peek().val === ">=" && ++pos)) op = ">=";
-        else if (matchPhrase(["is", "at", "most"]) || (peek().type === "SYM" && peek().val === "<=" && ++pos)) op = "<=";
-        if (!op) break;
-        left = { kind: "bin", op: op, left: left, right: parseAdd() };
-      }
-      return left;
-    }
-
-    function parseAdd() {
-      let left = parseMul();
-      while (true) {
-        let op = null;
-        if (matchWord("plus") || (peek().type === "SYM" && peek().val === "+" && ++pos)) op = "+";
-        else if (matchWord("minus") || (peek().type === "SYM" && peek().val === "-" && ++pos)) op = "-";
-        if (!op) break;
-        left = { kind: "bin", op: op, left: left, right: parseMul() };
-      }
-      return left;
-    }
-
-    function parseMul() {
-      let left = parseUnary();
-      while (true) {
-        let op = null;
-        if (matchWord("times") || (peek().type === "SYM" && peek().val === "*" && ++pos)) op = "*";
-        else if (matchPhrase(["divided", "by"]) || (peek().type === "SYM" && peek().val === "/" && ++pos)) op = "/";
-        else if (matchWord("modulo") || (peek().type === "SYM" && peek().val === "%" && ++pos)) op = "%";
-        if (!op) break;
-        left = { kind: "bin", op: op, left: left, right: parseUnary() };
-      }
-      return left;
-    }
-
-    function parseUnary() {
-      if (peek().type === "SYM" && peek().val === "-") {
-        pos++;
-        return { kind: "unary", op: "-", expr: parseUnary() };
-      }
-      if (matchWord("not")) {
-        return { kind: "unary", op: "not", expr: parseUnary() };
-      }
-      return parsePostfix();
-    }
-
-    function parsePostfix() {
-      let node = parsePrimary();
-      while (peek().type === "SYM" && peek().val === "[") {
-        pos++;
-        const idx = parseExpr();
-        if (!(peek().type === "SYM" && peek().val === "]")) throw new Error("line " + peek().line + ": expected ']'");
-        pos++;
-        node = { kind: "index", obj: node, idx: idx };
-      }
-      return node;
-    }
-
-    function parsePrimary() {
-      const t = peek();
-      if (t.type === "NUM") { pos++; return { kind: "lit", val: t.val }; }
-      if (t.type === "STR") { pos++; return { kind: "lit", val: t.val }; }
-      if (t.type === "WORD" && t.lower === "true") { pos++; return { kind: "lit", val: true }; }
-      if (t.type === "WORD" && t.lower === "false") { pos++; return { kind: "lit", val: false }; }
-      if (t.type === "WORD" && t.lower === "nothing") { pos++; return { kind: "lit", val: null }; }
-      if (t.type === "WORD" && t.lower === "call") return parseCallExpr();
-      if (t.type === "WORD" && t.lower === "ask") {
-        pos++;
-        return { kind: "ask", prompt: parseComparison() };
-      }
-      if (t.type === "SYM" && t.val === "(") {
-        pos++;
-        const e = parseExpr();
-        if (!(peek().type === "SYM" && peek().val === ")")) throw new Error("line " + peek().line + ": expected ')'");
-        pos++;
-        return e;
-      }
-      if (t.type === "SYM" && t.val === "[") {
-        pos++;
-        const items = [];
-        if (!(peek().type === "SYM" && peek().val === "]")) {
-          items.push(parseExpr());
-          while (peek().type === "SYM" && peek().val === ",") {
-            pos++;
-            if (peek().type === "SYM" && peek().val === "]") break;
-            items.push(parseExpr());
-          }
-        }
-        if (!(peek().type === "SYM" && peek().val === "]")) throw new Error("line " + peek().line + ": expected ']'");
-        pos++;
-        return { kind: "list", items: items };
-      }
-      if (t.type === "SYM" && t.val === "{") {
-        pos++;
-        const pairs = [];
-        if (!(peek().type === "SYM" && peek().val === "}")) {
-          while (true) {
-            const k = parseExpr();
-            if (!(peek().type === "SYM" && peek().val === ":")) throw new Error("line " + peek().line + ": expected ':' in map literal");
-            pos++;
-            const v = parseExpr();
-            pairs.push([k, v]);
-            if (peek().type === "SYM" && peek().val === ",") {
-              pos++;
-              if (peek().type === "SYM" && peek().val === "}") break;
-            } else break;
-          }
-        }
-        if (!(peek().type === "SYM" && peek().val === "}")) throw new Error("line " + peek().line + ": expected '}'");
-        pos++;
-        return { kind: "map", pairs: pairs };
-      }
-      if (t.type === "WORD") {
-        pos++;
-        return { kind: "ident", name: t.val, line: t.line };
-      }
-      throw new Error("line " + t.line + ": unexpected token '" + t.val + "'");
-    }
-
-    return parseBlock([]);
+        return fetch("engo.wasm").then(function (resp) {
+          if (!resp.ok) throw new Error("Failed to fetch engo.wasm (HTTP " + resp.status + ")");
+          return resp.arrayBuffer();
+        }).then(function (bytes) {
+          return WebAssembly.instantiate(bytes, go.importObject);
+        });
+      };
+      loadInstance().then(function (result) {
+        go.run(result.instance);
+      }).catch(function (err) {
+        wasmReadyPromise = null;
+        reject(err);
+      });
+    });
+    return wasmReadyPromise;
   }
+
+  // Warm up the real Go WebAssembly VM in the background on page load.
+  ensureWasmReady().catch(function () {});
 
   function runEngo(source, opts) {
     const options = opts || {};
     const fs = options.vfs || virtualFS;
-    const stdinQueue = (options.stdin || []).slice();
-    const cliArgs = (options.args || []).slice();
     const envVars = Object.assign({ ENGO_ENV: "playground", USER: "learner", LANG: "engo" }, options.env || {});
-    const maxSteps = options.maxSteps || 60000;
-    const maxText = options.maxText || 200000;
-    const maxCollection = options.maxCollection || 10000;
-    const output = [];
-    let steps = 0;
-    let exitCode = 0;
-
-    function tick() {
-      steps++;
-      if (steps > maxSteps) {
-        const e = new Error("sandbox limit exceeded: max steps (" + maxSteps + ") reached");
-        e.uncatchable = true;
-        throw e;
+    return ensureWasmReady().then(function (api) {
+      const res = api.run(source, {
+        vfs: fs,
+        stdin: options.stdin || [],
+        args: options.args || [],
+        env: envVars,
+        maxSteps: options.maxSteps || 100000,
+        timeoutMs: options.timeoutMs || 2000,
+        maxText: options.maxText || 1048576,
+        maxCollection: options.maxCollection || 10000,
+        maxOutputBytes: options.maxOutputBytes || 1048576
+      });
+      if (res.vfs && fs) {
+        Object.keys(res.vfs).forEach(function (k) { fs[k] = res.vfs[k]; });
       }
-    }
-
-    function checkTextLimit(s) {
-      if (s.length > maxText) {
-        const e = new Error("sandbox limit exceeded: text length exceeds max-text (" + maxText + ")");
-        e.uncatchable = true;
-        throw e;
+      const out = (res.output || "").replace(/\n$/, "");
+      if (!res.ok && res.exitCode > 0 && res.error === "exit status " + res.exitCode) {
+        return {
+          ok: true,
+          output: out + (out ? "\n" : "") + "[Process exited with code " + res.exitCode + "]",
+          exitCode: res.exitCode,
+          durationMs: res.durationMs
+        };
       }
-      return s;
-    }
-
-    const globalScope = { vars: {}, init: {}, parent: null };
-    const functions = {};
-    const importedModules = {};
-    const loadedStdlib = {};
-
-    function lookupVar(scope, name) {
-      let cur = scope;
-      while (cur) {
-        if (Object.prototype.hasOwnProperty.call(cur.vars, name)) {
-          if (!cur.init[name]) throw new Error("runtime error: variable '" + name + "' used before initialization");
-          return cur.vars[name];
-        }
-        cur = cur.parent;
-      }
-      throw new Error("runtime error: undefined variable '" + name + "'");
-    }
-
-    function assignVar(scope, name, val) {
-      let cur = scope;
-      while (cur) {
-        if (Object.prototype.hasOwnProperty.call(cur.vars, name)) {
-          cur.vars[name] = val;
-          cur.init[name] = true;
-          return;
-        }
-        cur = cur.parent;
-      }
-      throw new Error("runtime error: cannot assign to undeclared variable '" + name + "'");
-    }
-
-    const stdlib = {
-      math: {
-        abs: function (a) { return Math.abs(a[0]); },
-        floor: function (a) { return Math.floor(a[0]); },
-        ceil: function (a) { return Math.ceil(a[0]); },
-        round: function (a) { return Math.round(a[0]); },
-        round_to: function (a) { const p = Math.pow(10, a[1]); return Math.round(a[0] * p) / p; },
-        format: function (a) { return Number(a[0]).toFixed(a[1]); },
-        sqrt: function (a) { if (a[0] < 0) throw new Error("math.sqrt requires non-negative number"); return Math.sqrt(a[0]); },
-        pow: function (a) { return Math.pow(a[0], a[1]); },
-        min: function (a) { return Math.min(a[0], a[1]); },
-        max: function (a) { return Math.max(a[0], a[1]); },
-        pi: function () { return Math.PI; }
-      },
-      text: {
-        upper: function (a) { return String(a[0]).toUpperCase(); },
-        lower: function (a) { return String(a[0]).toLowerCase(); },
-        trim: function (a) { return String(a[0]).trim(); },
-        split: function (a) { return String(a[0]).split(String(a[1])); },
-        join: function (a) { return checkTextLimit(a[0].map(function (x) { return formatEngoVal(x, false); }).join(String(a[1]))); },
-        replace: function (a) { return checkTextLimit(String(a[0]).split(String(a[1])).join(String(a[2]))); },
-        starts_with: function (a) { return String(a[0]).startsWith(String(a[1])); },
-        ends_with: function (a) { return String(a[0]).endsWith(String(a[1])); },
-        index_of: function (a) { return String(a[0]).indexOf(String(a[1])); },
-        repeat: function (a) {
-          if (a[1] < 0) throw new Error("text.repeat count must be non-negative");
-          return checkTextLimit(String(a[0]).repeat(a[1]));
-        },
-        chars: function (a) { return Array.from(String(a[0])); }
-      },
-      time: {
-        now: function () { return Math.floor(Date.now() / 1000); },
-        now_ms: function () { return Date.now(); },
-        format: function (a) {
-          const d = new Date(Number(a[0]) * 1000);
-          const layout = String(a[1] || "rfc3339");
-          const pad = function (n) { return String(n).padStart(2, "0"); };
-          const yyyy = d.getUTCFullYear();
-          const mm = pad(d.getUTCMonth() + 1);
-          const dd = pad(d.getUTCDate());
-          const hh = pad(d.getUTCHours());
-          const mi = pad(d.getUTCMinutes());
-          const ss = pad(d.getUTCSeconds());
-          if (layout === "date") return yyyy + "-" + mm + "-" + dd;
-          if (layout === "datetime") return yyyy + "-" + mm + "-" + dd + " " + hh + ":" + mi + ":" + ss;
-          if (layout === "rfc3339") return yyyy + "-" + mm + "-" + dd + "T" + hh + ":" + mi + ":" + ss + "Z";
-          return layout.replace("2006", yyyy).replace("01", mm).replace("02", dd).replace("15", hh).replace("04", mi).replace("05", ss);
-        },
-        sleep: function (a) {
-          if (a[0] < 0 || a[0] > 60000) throw new Error("time.sleep expects 0 to 60000 ms");
-          return null;
-        }
-      },
-      sys: {
-        args: function () { return cliArgs.slice(); },
-        env: function (a) {
-          const k = String(a[0]);
-          return Object.prototype.hasOwnProperty.call(envVars, k) ? envVars[k] : null;
-        },
-        read_line: function () {
-          return stdinQueue.length > 0 ? stdinQueue.shift() : "";
-        },
-        exit: function (a) {
-          const code = Number(a[0]);
-          if (!Number.isInteger(code) || code < 0 || code > 255) throw new Error("sys.exit expects integer 0-255");
-          exitCode = code;
-          const e = new Error("EXIT");
-          e.isExit = true;
-          e.uncatchable = true;
-          throw e;
-        }
-      }
-    };
-
-    const coreBuiltins = {
-      length: function (a) {
-        const v = a[0];
-        if (typeof v === "string") return Array.from(v).length;
-        if (Array.isArray(v)) return v.length;
-        if (v && v.__engoMap) return Object.keys(v.entries).length;
-        throw new Error("length expects text, list, or map");
-      },
-      push: function (a) {
-        if (!Array.isArray(a[0])) throw new Error("push expects a list");
-        if (a[0].length + 1 > maxCollection) { const e = new Error("max-collection exceeded"); e.uncatchable = true; throw e; }
-        a[0].push(a[1]);
-        return a[0].length;
-      },
-      pop: function (a) {
-        if (!Array.isArray(a[0]) || a[0].length === 0) throw new Error("pop expects a non-empty list");
-        return a[0].pop();
-      },
-      remove: function (a) {
-        if (!Array.isArray(a[0])) throw new Error("remove expects a list");
-        const idx = a[1];
-        if (idx < 0 || idx >= a[0].length) throw new Error("remove index out of bounds");
-        return a[0].splice(idx, 1)[0];
-      },
-      slice: function (a) {
-        const seq = a[0];
-        if (typeof seq === "string") return Array.from(seq).slice(a[1], a[2]).join("");
-        if (Array.isArray(seq)) return seq.slice(a[1], a[2]);
-        throw new Error("slice expects text or list");
-      },
-      contains: function (a) {
-        const col = a[0];
-        if (typeof col === "string") return col.indexOf(String(a[1])) !== -1;
-        if (Array.isArray(col)) return col.some(function (x) { return deepEqual(x, a[1]); });
-        if (col && col.__engoMap) return Object.prototype.hasOwnProperty.call(col.entries, mapKeyId(a[1]));
-        throw new Error("contains expects text, list, or map");
-      },
-      keys: function (a) {
-        if (!(a[0] && a[0].__engoMap)) throw new Error("keys expects a map");
-        return Object.keys(a[0].entries).sort().map(function (k) { return a[0].entries[k].key; });
-      },
-      values: function (a) {
-        if (!(a[0] && a[0].__engoMap)) throw new Error("values expects a map");
-        return Object.keys(a[0].entries).sort().map(function (k) { return a[0].entries[k].val; });
-      },
-      has_key: function (a) {
-        if (!(a[0] && a[0].__engoMap)) throw new Error("has_key expects a map");
-        return Object.prototype.hasOwnProperty.call(a[0].entries, mapKeyId(a[1]));
-      },
-      get: function (a) {
-        if (!(a[0] && a[0].__engoMap)) throw new Error("get expects a map");
-        const id = mapKeyId(a[1]);
-        return Object.prototype.hasOwnProperty.call(a[0].entries, id) ? a[0].entries[id].val : (a.length > 2 ? a[2] : null);
-      },
-      delete: function (a) {
-        if (!(a[0] && a[0].__engoMap)) throw new Error("delete expects a map");
-        const id = mapKeyId(a[1]);
-        const existed = Object.prototype.hasOwnProperty.call(a[0].entries, id);
-        if (existed) delete a[0].entries[id];
-        return existed;
-      },
-      range: function (a) {
-        const start = a[0];
-        const end = a[1];
-        if (end - start > maxCollection) { const e = new Error("range cap exceeded"); e.uncatchable = true; throw e; }
-        const res = [];
-        for (let k = start; k < end; k++) res.push(k);
-        return res;
-      },
-      type_of: function (a) {
-        const v = a[0];
-        if (v === null || v === undefined) return "nothing";
-        if (typeof v === "boolean") return "boolean";
-        if (typeof v === "number") return "number";
-        if (typeof v === "string") return "text";
-        if (Array.isArray(v)) return "list";
-        if (v && v.__engoMap) return "map";
-        return "unknown";
-      },
-      to_text: function (a) { return formatEngoVal(a[0], false); },
-      to_number: function (a) {
-        if (typeof a[0] === "number") return a[0];
-        if (typeof a[0] === "boolean") return a[0] ? 1 : 0;
-        const n = Number(String(a[0]).trim());
-        if (Number.isNaN(n) || String(a[0]).trim() === "") throw new Error("cannot convert '" + a[0] + "' to number");
-        return n;
-      },
-      read_file: function (a) {
-        const p = String(a[0]);
-        if (!Object.prototype.hasOwnProperty.call(fs, p)) throw new Error("file not found: " + p);
-        return fs[p];
-      },
-      write_file: function (a) {
-        const p = String(a[0]);
-        fs[p] = checkTextLimit(String(a[1]));
-        return null;
-      },
-      append_file: function (a) {
-        const p = String(a[0]);
-        const cur = Object.prototype.hasOwnProperty.call(fs, p) ? fs[p] : "";
-        fs[p] = checkTextLimit(cur + String(a[1]));
-        return null;
-      },
-      file_exists: function (a) {
-        return Object.prototype.hasOwnProperty.call(fs, String(a[0]));
-      }
-    };
-
-    function execBlock(stmts, scope) {
-      for (let i = 0; i < stmts.length; i++) {
-        const r = execStmt(stmts[i], scope);
-        if (r && r.isReturn) return r;
-      }
-      return null;
-    }
-
-    function execStmt(stmt, scope) {
-      tick();
-      switch (stmt.kind) {
-        case "decl": {
-          if (stmt.init !== null) {
-            scope.vars[stmt.name] = evalExpr(stmt.init, scope);
-            scope.init[stmt.name] = true;
-          } else {
-            scope.vars[stmt.name] = null;
-            scope.init[stmt.name] = false;
-          }
-          return null;
-        }
-        case "assign": {
-          const v = evalExpr(stmt.val, scope);
-          if (stmt.target.kind === "ident") {
-            assignVar(scope, stmt.target.name, v);
-          } else if (stmt.target.kind === "index") {
-            const obj = evalExpr(stmt.target.obj, scope);
-            const idx = evalExpr(stmt.target.idx, scope);
-            if (Array.isArray(obj)) {
-              if (!Number.isInteger(idx) || idx < 0 || idx >= obj.length) throw new Error("list index out of bounds");
-              obj[idx] = v;
-            } else if (obj && obj.__engoMap) {
-              const id = mapKeyId(idx);
-              obj.entries[id] = { key: idx, val: v };
-            } else {
-              throw new Error("index assignment requires list or map");
-            }
-          }
-          return null;
-        }
-        case "show": {
-          output.push(formatEngoVal(evalExpr(stmt.expr, scope), false));
-          return null;
-        }
-        case "use": {
-          const modName = stmt.path;
-          if (stdlib[modName]) {
-            loadedStdlib[stmt.alias || modName] = stdlib[modName];
-            return null;
-          }
-          if (!Object.prototype.hasOwnProperty.call(fs, modName)) {
-            throw new Error("module not found: " + modName);
-          }
-          const modAst = parseEngo(tokenizeEngo(fs[modName]));
-          const modScope = { vars: {}, init: {}, parent: null };
-          const modFuncs = {};
-          for (let i = 0; i < modAst.length; i++) {
-            if (modAst[i].kind === "define") {
-              modFuncs[modAst[i].name] = modAst[i];
-              if (!stmt.alias) functions[modAst[i].name] = modAst[i];
-            } else {
-              execStmt(modAst[i], modScope);
-            }
-          }
-          if (stmt.alias) importedModules[stmt.alias] = modFuncs;
-          return null;
-        }
-        case "if": {
-          for (let i = 0; i < stmt.branches.length; i++) {
-            if (isTruthy(evalExpr(stmt.branches[i].cond, scope))) {
-              return execBlock(stmt.branches[i].body, scope);
-            }
-          }
-          if (stmt.elseBody) return execBlock(stmt.elseBody, scope);
-          return null;
-        }
-        case "while": {
-          while (true) {
-            tick();
-            const c = isTruthy(evalExpr(stmt.cond, scope));
-            if (stmt.until ? c : !c) break;
-            const r = execBlock(stmt.body, scope);
-            if (r && r.isReturn) return r;
-          }
-          return null;
-        }
-        case "foreach": {
-          const col = evalExpr(stmt.col, scope);
-          let items = [];
-          if (Array.isArray(col)) items = col;
-          else if (typeof col === "string") items = Array.from(col);
-          else if (col && col.__engoMap) items = Object.keys(col.entries).sort().map(function (k) { return col.entries[k].key; });
-          else throw new Error("for each expects list, text, or map");
-          for (let i = 0; i < items.length; i++) {
-            tick();
-            const loopScope = { vars: {}, init: {}, parent: scope };
-            loopScope.vars[stmt.varName] = items[i];
-            loopScope.init[stmt.varName] = true;
-            const r = execBlock(stmt.body, loopScope);
-            if (r && r.isReturn) return r;
-          }
-          return null;
-        }
-        case "define": {
-          functions[stmt.name] = stmt;
-          return null;
-        }
-        case "return": {
-          return { isReturn: true, val: stmt.val !== null ? evalExpr(stmt.val, scope) : null };
-        }
-        case "try": {
-          try {
-            return execBlock(stmt.tryBody, scope);
-          } catch (err) {
-            if (err && err.uncatchable) throw err;
-            const catchScope = { vars: {}, init: {}, parent: scope };
-            if (stmt.errName) {
-              catchScope.vars[stmt.errName] = err.message || String(err);
-              catchScope.init[stmt.errName] = true;
-            }
-            return execBlock(stmt.catchBody, catchScope);
-          }
-        }
-        case "raise": {
-          const msg = formatEngoVal(evalExpr(stmt.expr, scope), false);
-          throw new Error(msg);
-        }
-        case "exprStmt": {
-          evalExpr(stmt.expr, scope);
-          return null;
-        }
-      }
-      return null;
-    }
-
-    function evalExpr(expr, scope) {
-      tick();
-      switch (expr.kind) {
-        case "lit": return expr.val;
-        case "ident": return lookupVar(scope, expr.name);
-        case "list": return expr.items.map(function (x) { return evalExpr(x, scope); });
-        case "map": {
-          const pairs = expr.pairs.map(function (p) { return [evalExpr(p[0], scope), evalExpr(p[1], scope)]; });
-          return makeEngoMap(pairs);
-        }
-        case "ask": {
-          const p = formatEngoVal(evalExpr(expr.prompt, scope), false);
-          const ans = stdinQueue.length > 0 ? stdinQueue.shift() : "";
-          output.push(p + ans);
-          return ans;
-        }
-        case "unary": {
-          const v = evalExpr(expr.expr, scope);
-          if (expr.op === "not") return !isTruthy(v);
-          if (expr.op === "-") {
-            if (typeof v !== "number") throw new Error("unary '-' expects a number");
-            return -v;
-          }
-          return v;
-        }
-        case "bin": {
-          if (expr.op === "and") return isTruthy(evalExpr(expr.left, scope)) && isTruthy(evalExpr(expr.right, scope));
-          if (expr.op === "or") return isTruthy(evalExpr(expr.left, scope)) || isTruthy(evalExpr(expr.right, scope));
-          const l = evalExpr(expr.left, scope);
-          const r = evalExpr(expr.right, scope);
-          if (expr.op === "==") return deepEqual(l, r);
-          if (expr.op === "!=") return !deepEqual(l, r);
-          if (expr.op === ">") return l > r;
-          if (expr.op === "<") return l < r;
-          if (expr.op === ">=") return l >= r;
-          if (expr.op === "<=") return l <= r;
-          if (expr.op === "+") {
-            if (typeof l === "number" && typeof r === "number") return l + r;
-            if (typeof l === "string" && typeof r === "string") return checkTextLimit(l + r);
-            if (Array.isArray(l) && Array.isArray(r)) return l.concat(r);
-            throw new Error("'plus' requires matching numbers, text, or lists");
-          }
-          if (expr.op === "-") return l - r;
-          if (expr.op === "*") return l * r;
-          if (expr.op === "/") {
-            if (r === 0) throw new Error("division by zero");
-            return Number.isInteger(l) && Number.isInteger(r) && l % r === 0 ? l / r : l / r;
-          }
-          if (expr.op === "%") {
-            if (r === 0) throw new Error("modulo by zero");
-            return l % r;
-          }
-          return null;
-        }
-        case "index": {
-          const obj = evalExpr(expr.obj, scope);
-          const idx = evalExpr(expr.idx, scope);
-          if (Array.isArray(obj)) {
-            if (!Number.isInteger(idx) || idx < 0 || idx >= obj.length) throw new Error("list index out of bounds");
-            return obj[idx];
-          }
-          if (typeof obj === "string") {
-            const runes = Array.from(obj);
-            if (!Number.isInteger(idx) || idx < 0 || idx >= runes.length) throw new Error("text index out of bounds");
-            return runes[idx];
-          }
-          if (obj && obj.__engoMap) {
-            const id = mapKeyId(idx);
-            if (!Object.prototype.hasOwnProperty.call(obj.entries, id)) throw new Error("map key not found: " + idx);
-            return obj.entries[id].val;
-          }
-          throw new Error("cannot index into type " + typeof obj);
-        }
-        case "call": {
-          const args = expr.args.map(function (a) { return evalExpr(a, scope); });
-          if (expr.mod) {
-            const sm = loadedStdlib[expr.mod] || stdlib[expr.mod];
-            if (sm && sm[expr.fn]) return sm[expr.fn](args);
-            if (importedModules[expr.mod] && importedModules[expr.mod][expr.fn]) {
-              return invokeUserFn(importedModules[expr.mod][expr.fn], args);
-            }
-            throw new Error("unknown module function: " + expr.mod + "." + expr.fn);
-          }
-          if (coreBuiltins[expr.fn]) return coreBuiltins[expr.fn](args);
-          if (functions[expr.fn]) return invokeUserFn(functions[expr.fn], args);
-          throw new Error("unknown function: " + expr.fn);
-        }
-      }
-      return null;
-    }
-
-    function invokeUserFn(fnDef, args) {
-      if (args.length !== fnDef.params.length) {
-        throw new Error("function '" + fnDef.name + "' expects " + fnDef.params.length + " argument(s), got " + args.length);
-      }
-      const fnScope = { vars: {}, init: {}, parent: globalScope };
-      for (let i = 0; i < fnDef.params.length; i++) {
-        fnScope.vars[fnDef.params[i]] = args[i];
-        fnScope.init[fnDef.params[i]] = true;
-      }
-      const res = execBlock(fnDef.body, fnScope);
-      return res && res.isReturn ? res.val : null;
-    }
-
-    try {
-      const ast = parseEngo(tokenizeEngo(source));
-      execBlock(ast, globalScope);
-      return { ok: true, output: output.join("\n"), exitCode: exitCode };
-    } catch (err) {
-      if (err && err.isExit) {
-        return { ok: true, output: output.join("\n") + (output.length ? "\n" : "") + "[Process exited with code " + exitCode + "]", exitCode: exitCode };
-      }
-      return { ok: false, error: err.message || String(err), output: output.join("\n"), exitCode: 1 };
-    }
+      return {
+        ok: !!res.ok,
+        output: out,
+        error: res.error || "",
+        exitCode: res.exitCode || 0,
+        durationMs: res.durationMs
+      };
+    }).catch(function (err) {
+      return {
+        ok: false,
+        output: "",
+        error: "Could not load Engo Go VM (WASM): " + (err && err.message ? err.message : String(err)),
+        exitCode: 1
+      };
+    });
   }
-
   const LESSONS = [
     {
       id: "home",
@@ -2510,9 +1539,9 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
         <div class="data-table-wrap"><table class="w3-table">
           <thead><tr><th>Category</th><th>English Form</th><th>Symbol Form</th></tr></thead>
           <tbody>
-            <tr><td>Arithmetic</td><td><code class="inline">plus</code>, <code class="inline">minus</code>, <code class="inline">times</code>, <code class="inline">divided by</code>, <code class="inline">modulo</code></td><td><code class="inline">+</code>, <code class="inline">-</code>, <code class="inline">*</code>, <code class="inline">/</code>, <code class="inline">%</code></td></tr>
-            <tr><td>Equality</td><td><code class="inline">equals</code>, <code class="inline">is not equal to</code></td><td><code class="inline">==</code>, <code class="inline">!=</code></td></tr>
-            <tr><td>Ordering</td><td><code class="inline">is greater than</code>, <code class="inline">is less than</code>, <code class="inline">is at least</code>, <code class="inline">is at most</code></td><td><code class="inline">&gt;</code>, <code class="inline">&lt;</code>, <code class="inline">&gt;=</code>, <code class="inline">&lt;=</code></td></tr>
+            <tr><td>Arithmetic</td><td><code class="inline">plus</code>, <code class="inline">minus</code>, <code class="inline">times</code>, <code class="inline">divided by</code>, <code class="inline">modulo</code></td><td><code class="inline">+</code>, <code class="inline">-</code>, <code class="inline">*</code>, <code class="inline">/</code></td></tr>
+            <tr><td>Equality</td><td><code class="inline">equals</code>, <code class="inline">is not equal to</code></td><td>word form only</td></tr>
+            <tr><td>Ordering</td><td><code class="inline">is greater than</code>, <code class="inline">is less than</code>, <code class="inline">is at least</code>, <code class="inline">is at most</code></td><td>word form only</td></tr>
             <tr><td>Logical</td><td><code class="inline">and</code>, <code class="inline">or</code>, <code class="inline">not</code></td><td>word form only</td></tr>
             <tr><td>Unary & Index</td><td><code class="inline">-x</code>, <code class="inline">not x</code>, <code class="inline">col[i]</code></td><td><code class="inline">-</code>, <code class="inline">[]</code></td></tr>
           </tbody>
@@ -2521,7 +1550,7 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
       examples: [
         {
           title: "English and Symbol Operators",
-          code: "create variable named x set to (4 plus 6) times 2.\nshow x.\nshow x is greater than 15 and x is at most 20.\nshow x != 10."
+          code: "create variable named x set to (4 + 6) * 2.\nshow x.\nshow x is greater than 15 and x is at most 20.\nshow x is not equal to 10."
         }
       ],
       exercise: {
@@ -2914,7 +1943,7 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
         mode: "code",
         prompt: "Import math and show the result of call math.pow with 3 and 4.",
         starter: "use \"math\".\n",
-        expectedOutput: "81",
+        expectedOutput: "81.0",
         hint: "Add: show call math.pow with 3 and 4.",
         solution: "use \"math\".\nshow call math.pow with 3 and 4."
       }
@@ -3018,6 +2047,7 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
             <tr><td><code class="inline">--timeout D</code></td><td>Unlimited</td><td>Hard wall-clock deadline (also interrupts <code class="inline">time.sleep</code>)</td></tr>
             <tr><td><code class="inline">--max-collection N</code></td><td>1,000,000</td><td>Caps list, map, and <code class="inline">range</code> allocations</td></tr>
             <tr><td><code class="inline">--max-text N</code></td><td>10 MiB</td><td>Caps text concatenation and all text-producing builtins</td></tr>
+            <tr><td><code class="inline">--max-output B</code></td><td>Unlimited (1 MiB in <code class="inline">DefaultSandboxOptions()</code>)</td><td>Caps total stdout and prompt bytes emitted by the VM</td></tr>
             <tr><td><code class="inline">--no-io</code></td><td>Off</td><td>Disables file I/O, file <code class="inline">use</code> imports, and <code class="inline">sys.env</code></td></tr>
             <tr><td><code class="inline">--allow-dir DIR</code></td><td>Unrestricted</td><td>Jails all file I/O and file imports; blocks <code class="inline">..</code>, symlinks, dangling symlinks, UNC paths, and Windows device names</td></tr>
             <tr><td><code class="inline">--max-file-size B</code></td><td>10 MiB</td><td>Caps read/write file sizes</td></tr>
@@ -3027,7 +2057,7 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
       examples: [
         {
           title: "Sandboxed Execution Command",
-          code: "# Run in your terminal with strict sandbox flags:\n# engo run --no-io --max-steps 100000 --timeout 2s --max-text 65536 script.eng\nshow \"Safe sandboxed execution!\"."
+          code: "# Run in your terminal with strict sandbox flags:\n# engo run --no-io --max-steps 100000 --timeout 2s --max-text 65536 --max-output 1048576 script.eng\nshow \"Safe sandboxed execution!\"."
         }
       ],
       exercise: {
@@ -3047,6 +2077,7 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
       sidebarLabel: "Writing Tests",
       body: `
         <p>Engo ships with a zero-dependency test runner. Name your test files <code class="inline">*_test.eng</code> and define zero-argument functions starting with <code class="inline">test_</code>. Any test that completes without raising an error passes; raising an error fails the test.</p>
+        <p>Filter discovered tests by regular expression with <code class="inline">engo test -run &lt;pattern&gt;</code> (for example, <code class="inline">engo test ./tests -run "^test_add"</code>).</p>
       `,
       examples: [
         {
@@ -3070,24 +2101,25 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
       title: "CLI & Standalone Builds",
       sidebarLabel: "CLI & Builds",
       body: `
-        <p>The <code class="inline">engo</code> CLI includes everything you need to write, format, check, test, and distribute standalone executables:</p>
+        <p>The <code class="inline">engo</code> CLI includes everything you need to write, format, check, test, edit with LSP, and distribute standalone executables:</p>
         <div class="data-table-wrap"><table class="w3-table">
           <thead><tr><th>Subcommand</th><th>Description</th></tr></thead>
           <tbody>
-            <tr><td><code class="inline">engo repl</code></td><td>Interactive Read-Eval-Print Loop</td></tr>
-            <tr><td><code class="inline">engo run [flags] file.eng [args...]</code></td><td>Compile and run with optional sandbox flags and forwarded args</td></tr>
-            <tr><td><code class="inline">engo fmt [-w|-c] file.eng</code></td><td>Format source code (<code class="inline">-w</code> writes in place, <code class="inline">-c</code> checks in CI)</td></tr>
-            <tr><td><code class="inline">engo check file.eng</code></td><td>Parse and compile without executing</td></tr>
-            <tr><td><code class="inline">engo test [path]</code></td><td>Discover and run <code class="inline">*_test.eng</code> suites</td></tr>
+            <tr><td><code class="inline">engo repl</code></td><td>Interactive Read-Eval-Print Loop with <code class="inline">help</code>, <code class="inline">reset</code>, and <code class="inline">quit</code>/<code class="inline">exit</code> commands</td></tr>
+            <tr><td><code class="inline">engo run [flags] file.eng [args...]</code></td><td>Compile and run with optional sandbox flags (including <code class="inline">--max-output</code>) and forwarded args</td></tr>
+            <tr><td><code class="inline">engo fmt [-w|-c] file.eng</code></td><td>Format source code (<code class="inline">-w</code> writes in place, <code class="inline">-c</code> checks in CI; preserves multiline strings)</td></tr>
+            <tr><td><code class="inline">engo check [file.eng ...]</code></td><td>Parse, resolve imports, and compile one or more files without executing</td></tr>
+            <tr><td><code class="inline">engo test [path] [-run pattern]</code></td><td>Discover and run matching <code class="inline">*_test.eng</code> suites with optional regex filtering</td></tr>
             <tr><td><code class="inline">engo build file.eng -o app</code></td><td>Bundle bytecode + runtime into a standalone binary</td></tr>
-            <tr><td><code class="inline">engo version</code></td><td>Print the installed Engo version</td></tr>
+            <tr><td><code class="inline">engo lsp</code></td><td>Start the AST-backed JSON-RPC 2.0 Language Server (diagnostics, completion, hover, go-to-definition)</td></tr>
+            <tr><td><code class="inline">engo version</code></td><td>Print the installed Engo version (also <code class="inline">--version</code> / <code class="inline">-v</code>)</td></tr>
           </tbody>
         </table></div>
       `,
       examples: [
         {
           title: "Build & Run a Standalone Binary",
-          code: "# Terminal workflow:\n# engo fmt -w app.eng\n# engo check app.eng\n# engo build app.eng -o myapp\n# ./myapp arg1 arg2\nshow \"Standalone binary ready!\"."
+          code: "# Terminal workflow:\n# engo fmt -w app.eng\n# engo check app.eng\n# engo test -run \"^test_\"\n# engo build app.eng -o myapp\n# ./myapp arg1 arg2\nshow \"Standalone binary ready!\"."
         }
       ],
       exercise: {
@@ -3651,18 +2683,21 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
       } else {
         const code = document.getElementById("exerciseCodeInput").value;
         const tempVfs = Object.assign({}, DEFAULT_VFS);
-        const res = runEngo(code, { vfs: tempVfs, stdin: ["Sabtain", "25"], args: ["alpha", "beta"] });
-        if (!res.ok) {
-          fb.className = "exercise-feedback err";
-          fb.textContent = "Error: " + res.error;
-          return;
-        }
-        if (res.output.trim() === ex.expectedOutput.trim()) {
-          markDone("Correct! Output matched: " + res.output.trim());
-        } else {
-          fb.className = "exercise-feedback err";
-          fb.textContent = "Expected output \"" + ex.expectedOutput + "\", but got \"" + (res.output.trim() || "(empty)") + "\".";
-        }
+        fb.className = "exercise-feedback info";
+        fb.textContent = "Running on Engo Go VM (WASM)...";
+        runEngo(code, { vfs: tempVfs, stdin: ["Sabtain", "25"], args: ["alpha", "beta"] }).then(function (res) {
+          if (!res.ok) {
+            fb.className = "exercise-feedback err";
+            fb.textContent = "Error: " + res.error;
+            return;
+          }
+          if (res.output.trim() === ex.expectedOutput.trim()) {
+            markDone("Correct! Output matched: " + res.output.trim());
+          } else {
+            fb.className = "exercise-feedback err";
+            fb.textContent = "Expected output \"" + ex.expectedOutput + "\", but got \"" + (res.output.trim() || "(empty)") + "\".";
+          }
+        });
       }
     });
 
@@ -3732,8 +2767,8 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
     lastTryitOriginalCode = code;
     document.getElementById("tryitEditor").value = code;
     document.getElementById("tryitOutput").className = "tryit-output";
-    document.getElementById("tryitOutput").textContent = "Click \"Run ❯\" to execute your Engo program.";
-    document.getElementById("tryitStatus").textContent = "Ready";
+    document.getElementById("tryitOutput").textContent = "Running on Engo Go VM (WASM)...";
+    document.getElementById("tryitStatus").textContent = "Running...";
     document.getElementById("tryitModal").classList.add("open");
     executeTryit();
   }
@@ -3743,21 +2778,40 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
     const stdin = ["Alice", "22"];
     const args = ["alpha", "beta"];
 
-    const t0 = performance.now();
-    const res = runEngo(code, { vfs: virtualFS, stdin: stdin, args: args });
-    const ms = (performance.now() - t0).toFixed(1);
-
     const outEl = document.getElementById("tryitOutput");
     const statusEl = document.getElementById("tryitStatus");
-    if (res.ok) {
-      outEl.className = "tryit-output";
-      outEl.textContent = res.output !== "" ? res.output : "(Program finished with no output)";
-      statusEl.textContent = "OK (" + ms + " ms)";
-    } else {
-      outEl.className = "tryit-output has-error";
-      outEl.textContent = (res.output ? res.output + "\n\n" : "") + res.error;
-      statusEl.textContent = "Error (" + ms + " ms)";
-    }
+    statusEl.textContent = window.EngoWasm ? "Running..." : "Loading Go VM...";
+
+    const t0 = performance.now();
+    runEngo(code, { vfs: virtualFS, stdin: stdin, args: args }).then(function (res) {
+      const ms = (typeof res.durationMs === "number" ? res.durationMs : (performance.now() - t0)).toFixed(2);
+      if (res.ok) {
+        outEl.className = "tryit-output";
+        outEl.textContent = res.output !== "" ? res.output : "(Program finished with no output)";
+        statusEl.textContent = "OK · Go VM (" + ms + " ms)";
+      } else {
+        outEl.className = "tryit-output has-error";
+        outEl.textContent = (res.output ? res.output + "\n\n" : "") + res.error;
+        statusEl.textContent = "Error (" + ms + " ms)";
+      }
+    });
+  }
+
+  function formatTryit() {
+    const editor = document.getElementById("tryitEditor");
+    const statusEl = document.getElementById("tryitStatus");
+    statusEl.textContent = "Formatting...";
+    ensureWasmReady().then(function (api) {
+      const res = api.format(editor.value);
+      if (res.ok && typeof res.formatted === "string") {
+        editor.value = res.formatted;
+        statusEl.textContent = "Formatted (engo fmt)";
+      } else {
+        statusEl.textContent = "Format error";
+      }
+    }).catch(function () {
+      statusEl.textContent = "WASM not ready";
+    });
   }
 
   function navigateTo(id) {
@@ -3794,6 +2848,7 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
     document.getElementById("tryitModal").classList.remove("open");
   });
   document.getElementById("runTryitBtn").addEventListener("click", executeTryit);
+  document.getElementById("formatTryitBtn").addEventListener("click", formatTryit);
   document.getElementById("resetTryitBtn").addEventListener("click", function () {
     document.getElementById("tryitEditor").value = lastTryitOriginalCode;
     executeTryit();
