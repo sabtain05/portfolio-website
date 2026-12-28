@@ -215,6 +215,7 @@ footer a:hover {
     <div class="links">
       <a href="#quickstart">Quickstart</a>
       <a href="#embedding">Embed in Go</a>
+      <a href="#wasm">WebAssembly</a>
       <a href="#types">Types</a>
       <a href="#syntax">Syntax</a>
       <a href="#stdlib">Stdlib</a>
@@ -230,7 +231,7 @@ footer a:hover {
 <main id="top">
   <div class="hero">
     <h1>Write code that reads like English.</h1>
-    <p>Engo is a dynamically typed, natural-English programming language and embeddable Go library compiled to bytecode and executed on a fast sandboxed Go VM—designed to run untrusted user rules safely inside Go backends alongside real editor tooling and single-binary CLI builds.</p>
+    <p>Engo is a dynamically typed, natural-English programming language and embeddable Go rules engine compiled to bytecode and executed on a fast sandboxed Go VM—running inside Go backends, single-binary CLIs, WebAssembly browsers, and VS Code with a built-in LSP server.</p>
     <pre><code>define greet with name.
     give back "Hello, " plus name plus "!".
 end define.
@@ -243,20 +244,20 @@ end each.</code></pre>
 
   <div class="grid">
     <div class="card">
-      <h3>Embeddable Go Library</h3>
-      <p>Run sandboxed scripts inside Go services via <code>pkg/engo</code> with <code>engo.RunSandboxed()</code> or compile once and execute per request.</p>
+      <h3>Embeddable Go Rules Engine</h3>
+      <p>Run sandboxed scripts inside Go services via <code>pkg/engo</code> with <code>WithGlobals</code>, <code>WithJSON</code>, <code>WithFunc</code> host callbacks, and typed <code>Result.Decode</code>.</p>
     </div>
     <div class="card">
-      <h3>Fast Bytecode VM</h3>
-      <p>Stack-based execution with 32-bit operands, stack traces, and zero external Go dependencies. Sandboxed rule evaluation runs in 0.35 ms/op (9 allocs/op).</p>
+      <h3>Fast Bytecode VM &amp; WASM</h3>
+      <p>Zero-dependency Go stack VM (0.37 ms/op sandboxed rules) that also compiles directly to WebAssembly (<code>cmd/engo-wasm</code>) for 100% parity in the browser.</p>
     </div>
     <div class="card">
       <h3>Sandboxed Execution</h3>
-      <p>Uncatchable step, timeout, text, collection, and file I/O policies (<code>--max-steps</code>, <code>--timeout</code>, <code>--max-text</code>, <code>--no-io</code>, <code>--allow-dir</code>).</p>
+      <p>Uncatchable step, timeout, text, output, collection, and file I/O policies (<code>--max-steps</code>, <code>--timeout</code>, <code>--max-text</code>, <code>--max-output</code>, <code>--no-io</code>, <code>--allow-dir</code>).</p>
     </div>
     <div class="card">
-      <h3>Real Editor Tooling</h3>
-      <p>Zero-dependency JSON-RPC 2.0 Language Server (<code>engo lsp</code>), Tree-sitter grammar, <code>fmt</code>, <code>check</code>, <code>test</code>, <code>build</code>, and VS Code support.</p>
+      <h3>Full VS Code &amp; LSP Tooling</h3>
+      <p>Built-in JSON-RPC 2.0 server (<code>engo lsp</code>), zero-dependency VS Code extension (<code>v1.3.0</code>) with 1-click CLI auto-install, Tree-sitter grammar, <code>fmt</code>, <code>check</code>, <code>test</code>, and <code>build</code>.</p>
     </div>
   </div>
 
@@ -270,12 +271,12 @@ cd engo
 go build -o engo ./cmd/engo
 ./engo run examples/errors.eng
 ./engo build examples/errors.eng -o errors_app</code></pre>
-    <p>New to Engo? Try the interactive <a class="ext" href="https://www.sabtainali.me/engo-tutorial" target="_blank" rel="noopener">Engo Tutorial</a> with an in-browser playground, 33 exercises, and a quiz. For editor support, install <a class="ext" href="https://marketplace.visualstudio.com/items?itemName=sa-developers.engo-language" target="_blank" rel="noopener">Engo Programming Language Support</a> from the Visual Studio Marketplace.</p>
+    <p>New to Engo? Try the interactive <a class="ext" href="https://www.sabtainali.me/engo-tutorial" target="_blank" rel="noopener">Engo Tutorial</a> powered by the real Go WebAssembly runtime (<code>engo.wasm</code>), with an in-browser playground, formatter, 33 examples, and 27 hands-on exercises. For editor support, install <a class="ext" href="https://marketplace.visualstudio.com/items?itemName=sa-developers.engo-language" target="_blank" rel="noopener">Engo Programming Language Support</a> (<code>v1.3.0</code>) from the Visual Studio Marketplace.</p>
   </section>
 
   <section id="embedding">
     <h2>Embedding in Go (<code>pkg/engo</code>)</h2>
-    <p>Embed Engo inside a Go backend to evaluate untrusted user rules or custom automation safely without pulling in heavy runtimes. Every execution can be bounded by step caps, timeouts, text caps, collection limits, and <code>--no-io</code> isolation.</p>
+    <p>Embed Engo inside a Go backend to evaluate business rules, pricing logic, feature flags, or validation pipelines safely without heavy runtimes. Every run is bounded by step caps, timeouts, text caps, output caps, collection limits, and <code>--no-io</code> / virtual filesystem isolation.</p>
 
     <h3 class="sub">One-Call Sandboxed Execution</h3>
     <pre><code>res, err := engo.RunSandboxed(`
@@ -283,38 +284,60 @@ go build -o engo ./cmd/engo
     show total.
 `)</code></pre>
 
-    <h3 class="sub">Compile Once, Run Per Request</h3>
-    <pre><code>opts := engo.DefaultSandboxOptions()
-prog, err := engo.Compile(source, opts)
-res, err := prog.Run(opts)</code></pre>
+    <h3 class="sub">Compile Once, Bind Host Data &amp; Callbacks Per Request</h3>
+    <pre><code>opts := engo.DefaultSandboxOptions().
+    WithGlobal("order", order).
+    WithFunc("lookup_coupon", func(args ...any) (any, error) {
+        return coupons[args[0].(string)], nil
+    })
+prog, err := engo.Compile(ruleSource, opts)
+res, err := prog.Run(opts.WithGlobal("order", nextOrder))
+
+var quote Quote
+err = res.Decode("quote", &amp;quote)</code></pre>
 
     <h3 class="sub">Public API Highlights</h3>
     <ul>
-      <li><strong>Execution:</strong> <code>engo.RunSandboxed</code>, <code>engo.Run</code>, <code>engo.RunFile</code></li>
-      <li><strong>Reusable Bytecode:</strong> <code>engo.Compile</code> and <code>Program.Run</code></li>
-      <li><strong>Validation &amp; Sandboxing:</strong> <code>engo.Check</code>, <code>engo.DefaultSandboxOptions()</code> (includes a 1 MiB <code>MaxOutputBytes</code> output cap with incremental streaming to custom <code>Stdout</code> writers), and <code>engo.ExitCode</code></li>
+      <li><strong>Execution &amp; Reusable Bytecode:</strong> <code>engo.RunSandboxed</code>, <code>engo.Run</code>, <code>engo.RunFile</code>, <code>engo.Compile</code>, and <code>Program.Run</code></li>
+      <li><strong>Host Data &amp; Callbacks:</strong> <code>WithGlobal</code>, <code>WithGlobals</code>, <code>WithJSON</code> (inject raw JSON payloads as Engo maps/lists), <code>WithFunc</code>, and <code>WithFuncs</code> (callable directly from Engo scripts)</li>
+      <li><strong>Typed Results:</strong> <code>Result.Globals()</code>, <code>Result.Value(name)</code>, <code>Result.JSON(name)</code>, and <code>Result.Decode(name, &amp;target)</code></li>
+      <li><strong>Sandboxing &amp; Virtual Isolation:</strong> <code>engo.Check</code>, <code>engo.ExitCode</code>, <code>engo.DefaultSandboxOptions()</code> (1 MiB <code>MaxOutputBytes</code> cap with incremental <code>Stdout</code> streaming), <code>WithVirtualFS</code>, and <code>WithEnv</code></li>
     </ul>
+
+    <h3 class="sub">Production Embedding Examples</h3>
+    <ul>
+      <li><code>examples/embedding/pricing_rules</code> — dynamic pricing and coupon rules with host Go callbacks and typed struct decoding</li>
+      <li><code>examples/embedding/feature_flags</code> — JSON user-context targeting with <code>WithJSON</code></li>
+      <li><code>examples/embedding/validation_pipeline</code> — structured invoice validation returning error lists to Go</li>
+    </ul>
+  </section>
+
+  <section id="wasm">
+    <h2>WebAssembly Runtime (<code>cmd/engo-wasm</code>)</h2>
+    <p>Compile the real Go bytecode VM, formatter, and standard library straight to WebAssembly for browsers and Node.js—zero duplicate JavaScript interpreter and 100% behavior parity with the native CLI:</p>
+    <pre><code>GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o engo.wasm ./cmd/engo-wasm</code></pre>
+    <p>The live interactive playground at <a class="ext" href="https://www.sabtainali.me/engo-tutorial" target="_blank" rel="noopener">sabtainali.me/engo-tutorial</a> runs directly on <code>engo.wasm</code>, including live source formatting via <code>engo fmt</code>.</p>
   </section>
 
   <section id="use-cases">
     <h2>Where to Use Engo</h2>
-    <p>Engo is built for <strong>embeddable Go rules engines, readable CLI automation, education, and safe sandboxed script execution</strong>.</p>
+    <p>Engo is built for <strong>embeddable Go rules engines, readable CLI automation, in-browser WASM sandboxes, and education</strong>.</p>
     <div class="two-col">
       <div class="card">
         <h3>Great Fit Today</h3>
         <ul>
-          <li>Running untrusted user rules and policies safely inside Go backends via <code>pkg/engo</code></li>
+          <li>Running untrusted business rules, pricing logic, and feature flags inside Go backends via <code>pkg/engo</code></li>
           <li>CLI tools, utilities, and single-binary terminal apps via <code>engo build</code></li>
-          <li>Local automation scripts and CSV, text, file, or log processing</li>
-          <li>Learning and teaching programming fundamentals with plain-English syntax</li>
+          <li>Browser and Node.js playgrounds or client-side rule evaluators via <code>cmd/engo-wasm</code></li>
+          <li>Local automation scripts, CSV/text/log processing, and teaching programming fundamentals</li>
         </ul>
       </div>
       <div class="card">
         <h3 class="muted-title">Not Built For (Yet)</h3>
         <ul>
-          <li><strong>Web Frontend:</strong> Browsers run JavaScript and WebAssembly; Engo runs on its native Go bytecode VM.</li>
-          <li><strong>Full Web Backends:</strong> No built-in HTTP server/client, JSON parser, database drivers, or third-party package manager yet.</li>
-          <li><strong>GUI / Mobile Apps:</strong> Focused strictly on embedded Go, terminal, and script workflows.</li>
+          <li><strong>Browser DOM / UI Frameworks:</strong> <code>engo.wasm</code> runs sandboxed Engo programs in the browser, but Engo does not expose direct DOM APIs.</li>
+          <li><strong>Standalone Web Backends:</strong> No built-in HTTP server/client, database drivers, or third-party package manager yet (embed inside Go instead).</li>
+          <li><strong>Native GUI / Mobile Apps:</strong> Focused on embedded Go, WASM sandboxes, terminal, and script workflows.</li>
         </ul>
       </div>
     </div>
@@ -353,7 +376,7 @@ res, err := prog.Run(opts)</code></pre>
     <ul>
       <li><strong>Uninitialized variables:</strong> Reading a variable before assigning a value raises a runtime error (no silent nulls).</li>
       <li><strong>Truthiness:</strong> <code>nothing</code>, <code>false</code>, <code>0</code>, <code>0.0</code>, <code>""</code>, <code>[]</code>, and <code>{}</code> are false; all other values are true.</li>
-      <li><strong>Equality:</strong> <code>equals</code> (<code>==</code>) and <code>is not equal to</code> (<code>!=</code>) compare lists and maps structurally (deep equality). Whole and decimal numbers with the same numeric value (<code>2</code> and <code>2.0</code>) are equal.</li>
+      <li><strong>Equality:</strong> <code>equals</code> and <code>is not equal to</code> compare lists and maps structurally (deep equality). Whole and decimal numbers with the same numeric value (<code>2</code> and <code>2.0</code>) are equal.</li>
     </ul>
   </section>
 
@@ -365,8 +388,8 @@ res, err := prog.Run(opts)</code></pre>
           <tr><th>Category</th><th>Forms</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>Arithmetic</strong></td><td><code>plus</code> (<code>+</code>), <code>minus</code> (<code>-</code>), <code>times</code> (<code>*</code>), <code>divided by</code> (<code>/</code>), <code>modulo</code> (<code>%</code>)</td></tr>
-          <tr><td><strong>Comparison</strong></td><td><code>equals</code> (<code>==</code>), <code>is not equal to</code> (<code>!=</code>), <code>is greater than</code> (<code>&gt;</code>), <code>is less than</code> (<code>&lt;</code>), <code>is at least</code> (<code>&gt;=</code>), <code>is at most</code> (<code>&lt;=</code>)</td></tr>
+          <tr><td><strong>Arithmetic</strong></td><td><code>plus</code> (<code>+</code>), <code>minus</code> (<code>-</code>), <code>times</code> (<code>*</code>), <code>divided by</code> (<code>/</code>), <code>modulo</code></td></tr>
+          <tr><td><strong>Comparison</strong></td><td><code>equals</code>, <code>is not equal to</code>, <code>is greater than</code>, <code>is less than</code>, <code>is at least</code>, <code>is at most</code></td></tr>
           <tr><td><strong>Logical</strong></td><td><code>and</code>, <code>or</code>, <code>not</code></td></tr>
           <tr><td><strong>Unary</strong></td><td><code>-x</code>, <code>not x</code></td></tr>
           <tr><td><strong>Indexing</strong></td><td><code>list[i]</code>, <code>map[key]</code>, <code>text[i]</code></td></tr>
@@ -436,16 +459,16 @@ res, err := prog.Run(opts)</code></pre>
     <p><code>layout</code> accepts <code>"date"</code>, <code>"datetime"</code>, <code>"rfc3339"</code>, or any Go time layout string in UTC. <code>time.sleep</code> accepts <code>0</code> to <code>60000</code> ms and respects <code>--timeout</code> cancellation.</p>
 
     <h3 class="sub">sys</h3>
-    <p>Provides system access for command-line arguments, standard input, environment variables (<code>sys.env</code>), and process exit codes. Reading environment variables via <code>sys.env</code> is blocked under <code>--no-io</code>.</p>
+    <p>Provides system access for command-line arguments (<code>sys.args()</code>), standard input (<code>sys.read_line()</code>), environment variables (<code>sys.env(key)</code>), and process exit codes (<code>sys.exit(code)</code>). Reading environment variables via <code>sys.env</code> is blocked under <code>--no-io</code>.</p>
   </section>
 
   <section id="security">
     <h2>Error Handling &amp; Sandbox Security</h2>
     <p>Runtime errors include line numbers, imported module file paths, and full call stack traces. Ordinary errors (<code>raise</code>, division by zero, bounds errors, missing files) can be caught with <code>try. ... on error as err. ... end try.</code>.</p>
-    <pre><code>engo run --max-steps 100000 --timeout 2s --max-collection 10000 --max-text 1048576 --no-io script.eng
+    <pre><code>engo run --max-steps 100000 --timeout 2s --max-collection 10000 --max-text 1048576 --max-output 1048576 --no-io script.eng
 engo run --allow-dir ./workspace --max-file-size 1048576 script.eng</code></pre>
     <ul>
-      <li><strong>Uncatchable limits:</strong> <code>--max-steps</code>, <code>--timeout</code> (also interrupts <code>time.sleep</code>), <code>--max-collection</code>, <code>--max-text</code> (default: 10 MiB), <code>MaxOutputBytes</code> (default: 1 MiB in <code>pkg/engo</code> sandboxed runs), stack/call-depth overflow, and file I/O security policy violations cannot be caught by <code>try ... on error</code>.</li>
+      <li><strong>Uncatchable limits:</strong> <code>--max-steps</code>, <code>--timeout</code> (also interrupts <code>time.sleep</code>), <code>--max-collection</code>, <code>--max-text</code> (default: 10 MiB), <code>--max-output</code> / <code>MaxOutputBytes</code> (default: 1 MiB in <code>pkg/engo</code> sandboxed runs), stack/call-depth overflow, and file I/O security policy violations cannot be caught by <code>try ... on error</code>.</li>
       <li><strong><code>--no-io</code>:</strong> Disables <code>read_file</code>, <code>write_file</code>, <code>append_file</code>, <code>file_exists</code>, local file <code>use</code> imports (stdlib modules remain allowed), and <code>sys.env</code>.</li>
       <li><strong><code>--allow-dir DIR</code>:</strong> Resolves symlinks (including parent paths for new files and dangling symlinks) and blocks any access outside <code>DIR</code>.</li>
       <li><strong><code>--max-file-size BYTES</code>:</strong> Caps file read, write, and append size (default: 10 MiB). Empty paths, null bytes, and reading directories are always rejected.</li>
@@ -460,17 +483,18 @@ engo run --allow-dir ./workspace --max-file-size 1048576 script.eng</code></pre>
         <ul>
           <li>Zero-dependency JSON-RPC 2.0 LSP server built directly into the <code>engo</code> binary</li>
           <li>Structured UTF-16 diagnostic spans for syntax, loader, and compiler errors</li>
-          <li>AST-backed, scope-aware symbols with last-valid caching across temporary edits</li>
-          <li>Contextual completion filtering and deterministic ranking (including <code>math</code>, <code>text</code>, <code>time</code>, and <code>sys</code> members)</li>
-          <li>Cross-module go-to-definition across relative, nested, aliased, and unaliased imports, plus hover docs for all 49 builtins and document outline symbols</li>
+          <li>AST-backed, block-scoped symbols with last-valid caching across temporary edits</li>
+          <li>Contextual completion filtering and deterministic ranking (including <code>math</code>, <code>text</code>, <code>time</code>, <code>sys</code>, and imported module members)</li>
+          <li>Cross-module go-to-definition, imported hover docs, hover help for all 49 builtins, and document outline symbols</li>
         </ul>
       </div>
       <div class="card">
-        <h3>Tree-sitter &amp; Editor Support</h3>
+        <h3>VS Code Extension (<code>v1.3.0</code>) &amp; Tree-sitter</h3>
         <ul>
-          <li><code>tree-sitter-engo/</code> includes <code>grammar.js</code> and <code>queries/highlights.scm</code></li>
-          <li>Ready for Zed, Neovim, Helix, and future GitHub Linguist integration</li>
-          <li>Official VS Code extension: <a class="ext" href="https://marketplace.visualstudio.com/items?itemName=sa-developers.engo-language" target="_blank" rel="noopener"><code>sa-developers.engo-language</code></a></li>
+          <li>Official VS Code extension: <a class="ext" href="https://marketplace.visualstudio.com/items?itemName=sa-developers.engo-language" target="_blank" rel="noopener"><code>sa-developers.engo-language</code></a> (source in <code>editors/vscode/</code>)</li>
+          <li>Zero-dependency LSP client wired into <code>engo lsp</code>, document formatting via <code>engo fmt</code>, Play button &amp; Run/Test/Check commands, and block folding</li>
+          <li>1-click SHA-256 verified auto-installer downloads the latest <code>engo</code> binary from GitHub Releases if not on <code>PATH</code></li>
+          <li><code>tree-sitter-engo/</code> includes <code>grammar.js</code> and <code>queries/highlights.scm</code> for Zed, Neovim, and Helix</li>
         </ul>
       </div>
     </div>
@@ -483,10 +507,10 @@ engo run --allow-dir ./workspace --max-file-size 1048576 script.eng</code></pre>
           <tr><th>Benchmark</th><th>Time / op</th><th>Memory / op</th><th>Allocs / op</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>BenchmarkRuleEngineSandboxed</code></td><td><strong>0.35 ms</strong></td><td>1.08 MiB</td><td>9</td></tr>
-          <tr><td><code>BenchmarkCompileAndRunColdStart</code></td><td><strong>0.60 ms</strong></td><td>1.09 MiB</td><td>191</td></tr>
-          <tr><td><code>BenchmarkLoopSum10K</code></td><td>3.84 ms</td><td>1.24 MiB</td><td>20,006</td></tr>
-          <tr><td><code>BenchmarkFib25</code></td><td>84.25 ms</td><td>14.98 MiB</td><td>606,968</td></tr>
+          <tr><td><code>BenchmarkRuleEngineSandboxed</code></td><td><strong>0.37 ms</strong></td><td>1.08 MiB</td><td>9</td></tr>
+          <tr><td><code>BenchmarkCompileAndRunColdStart</code></td><td><strong>0.52 ms</strong></td><td>1.09 MiB</td><td>191</td></tr>
+          <tr><td><code>BenchmarkLoopSum10K</code></td><td>3.50 ms</td><td>1.24 MiB</td><td>20,006</td></tr>
+          <tr><td><code>BenchmarkFib25</code></td><td>94.04 ms</td><td>14.98 MiB</td><td>606,967</td></tr>
         </tbody>
       </table>
     </div>
@@ -512,14 +536,14 @@ end define.</code></pre>
           <tr><th>Command</th><th>Purpose</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>engo repl</code></td><td>Start the interactive shell</td></tr>
-          <tr><td><code>engo run [flags] [file.eng] [args]</code></td><td>Execute a program (default: <code>main.eng</code>)</td></tr>
+          <tr><td><code>engo repl</code></td><td>Start the interactive shell (<code>help</code>, <code>reset</code>, <code>quit</code>/<code>exit</code>)</td></tr>
+          <tr><td><code>engo run [flags] [file.eng] [args]</code></td><td>Execute a program (default: <code>main.eng</code>) with optional sandbox flags and forwarded CLI args</td></tr>
           <tr><td><code>engo fmt [-w|-c] &lt;file.eng&gt;...</code></td><td>Format source code (<code>-w</code> writes in place, <code>-c</code> checks only; preserves multiline string literals)</td></tr>
-          <tr><td><code>engo check [file.eng]</code></td><td>Validate syntax, imports, and bytecode without running</td></tr>
+          <tr><td><code>engo check [file.eng ...]</code></td><td>Validate syntax, imports, and bytecode across one or more files without running</td></tr>
           <tr><td><code>engo test [path] [-run pattern]</code></td><td>Discover <code>*_test.eng</code> files and run matching <code>test_*</code> functions</td></tr>
           <tr><td><code>engo build [file.eng] [-o out]</code></td><td>Bundle compiled bytecode and VM into one standalone executable</td></tr>
           <tr><td><code>engo lsp</code></td><td>Start the built-in JSON-RPC 2.0 Language Server over stdio</td></tr>
-          <tr><td><code>engo version</code></td><td>Print the installed Engo version (shared with <code>engo lsp</code>)</td></tr>
+          <tr><td><code>engo version</code></td><td>Print the installed Engo version (<code>--version</code>, <code>-v</code>; shared with <code>engo lsp</code>)</td></tr>
         </tbody>
       </table>
     </div>
