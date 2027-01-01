@@ -301,7 +301,7 @@ err = res.Decode("quote", &amp;quote)</code></pre>
       <li><strong>Execution &amp; Reusable Bytecode:</strong> <code>engo.RunSandboxed</code>, <code>engo.Run</code>, <code>engo.RunFile</code>, <code>engo.Compile</code>, and <code>Program.Run</code></li>
       <li><strong>Host Data &amp; Callbacks:</strong> <code>WithGlobal</code>, <code>WithGlobals</code>, <code>WithJSON</code> (inject raw JSON payloads as Engo maps/lists), <code>WithFunc</code>, and <code>WithFuncs</code> (callable directly from Engo scripts)</li>
       <li><strong>Typed Results:</strong> <code>Result.Globals()</code>, <code>Result.Value(name)</code>, <code>Result.JSON(name)</code>, and <code>Result.Decode(name, &amp;target)</code></li>
-      <li><strong>Sandboxing &amp; Virtual Isolation:</strong> <code>engo.Check</code>, <code>engo.ExitCode</code>, <code>engo.DefaultSandboxOptions()</code> (1 MiB <code>MaxOutputBytes</code> cap with incremental <code>Stdout</code> streaming), <code>WithVirtualFS</code>, and <code>WithEnv</code></li>
+      <li><strong>Sandboxing &amp; Virtual Isolation:</strong> <code>engo.Check</code>, <code>engo.ExitCode</code>, <code>engo.Version()</code>, <code>engo.DefaultSandboxOptions()</code> (1 MiB <code>MaxOutputBytes</code> cap with incremental <code>Stdout</code> streaming), <code>WithVirtualFS</code>, and <code>WithEnv</code></li>
     </ul>
 
     <h3 class="sub">Production Embedding Examples</h3>
