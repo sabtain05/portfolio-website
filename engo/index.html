@@ -461,6 +461,9 @@ err = res.Decode("quote", &amp;quote)</code></pre>
 
     <h3 class="sub">sys</h3>
     <p>Provides system access for command-line arguments (<code>sys.args()</code>), standard input (<code>sys.read_line()</code>), environment variables (<code>sys.env(key)</code>), and process exit codes (<code>sys.exit(code)</code>). Reading environment variables via <code>sys.env</code> is blocked under <code>--no-io</code>.</p>
+
+    <h3 class="sub">json</h3>
+    <p><code>json.parse(s)</code>, <code>json.stringify(v)</code> — parses JSON text into native Engo maps, lists, numbers, booleans, text, or <code>nothing</code> and serializes Engo values back to compact JSON (safe under <code>--no-io</code>, nesting depth capped at 64).</p>
   </section>
 
   <section id="security">
