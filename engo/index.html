@@ -431,7 +431,7 @@ err = res.Decode("quote", &amp;quote)</code></pre>
   <section id="modules">
     <h2>Modules</h2>
     <ul>
-      <li><code>use "math".</code>, <code>use "text".</code>, <code>use "time".</code>, and <code>use "sys".</code> declare standard library modules.</li>
+      <li><code>use "math".</code>, <code>use "text".</code>, <code>use "time".</code>, <code>use "sys".</code>, and <code>use "json".</code> declare standard library modules.</li>
       <li><code>use "helpers.eng".</code> loads a local Engo file relative to the current file into scope, enforced by the active sandbox <code>IOPolicy</code>.</li>
       <li><code>use "helpers.eng" as h.</code> namespaces imported functions under <code>h.&lt;name&gt;</code>.</li>
       <li>Circular imports are detected and rejected; importing the same file twice loads it once. Runtime stack traces preserve imported module file paths, including inside standalone bundles.</li>
@@ -440,7 +440,7 @@ err = res.Decode("quote", &amp;quote)</code></pre>
 
   <section id="stdlib">
     <h2>Standard Library</h2>
-    <p>Engo ships with 49 built-in functions across core builtins and four standard modules, all documented with hover help inside <code>engo lsp</code>.</p>
+    <p>Engo ships with 51 built-in functions across core builtins and five standard modules, all documented with hover help inside <code>engo lsp</code>.</p>
 
     <h3 class="sub">Core Builtins</h3>
     <ul>
