@@ -2269,7 +2269,9 @@ table.w3-table tr:nth-child(even) td { background: #FAFAFA; }
     { mod: "sys", name: "sys.args", syntax: "call sys.args.", desc: "List of CLI arguments passed to script" },
     { mod: "sys", name: "sys.env", syntax: "call sys.env with key.", desc: "Environment variable or nothing (blocked under --no-io)" },
     { mod: "sys", name: "sys.read_line", syntax: "call sys.read_line.", desc: "Read one line from stdin without prompt" },
-    { mod: "sys", name: "sys.exit", syntax: "call sys.exit with code.", desc: "Exit process with code 0-255 (uncatchable)" }
+    { mod: "sys", name: "sys.exit", syntax: "call sys.exit with code.", desc: "Exit process with code 0-255 (uncatchable)" },
+    { mod: "json", name: "json.parse", syntax: "call json.parse with s.", desc: "Parse JSON text into Engo map, list, number, boolean, text, or nothing" },
+    { mod: "json", name: "json.stringify", syntax: "call json.stringify with v.", desc: "Serialize Engo value to compact JSON text (max depth 64)" }
   ];
 
   const SUBNAV_ITEMS = [
